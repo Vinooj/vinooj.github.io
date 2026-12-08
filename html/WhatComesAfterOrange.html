@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What Comes After Orange</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -27,13 +27,12 @@ button{font:inherit;color:inherit}
 <body>
 
 <style>
-.desk{height:var(--vh,100%);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.desk{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
 .book{position:relative;width:var(--bw);height:var(--ph);perspective:2600px}
 .stage{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.1,.2,1)}
 .leaf{position:absolute;top:0;left:var(--lx);width:var(--pw);height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.35,.1,.2,1),opacity .25s .65s}
 .leaf.flipped{transform:rotateY(-180deg)}
-.single .leaf.flipped{opacity:0;pointer-events:none;visibility:hidden;transition:transform .9s cubic-bezier(.35,.1,.2,1),opacity .25s .65s,visibility 0s .9s}
-.face:not(.live) .bob,.face:not(.live) [class*="bob"]{animation-play-state:paused}
+.single .leaf.flipped{opacity:0;pointer-events:none}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--paper);border-radius:4px 14px 14px 4px}
 .face.back{transform:rotateY(180deg);border-radius:14px 4px 4px 14px}
 .leaf.flipped>.front,.leaf:not(.flipped)>.back,.leaf.flipped>.front *,.leaf:not(.flipped)>.back *{pointer-events:none!important}
@@ -50,7 +49,6 @@ button{font:inherit;color:inherit}
 .pnum{font-weight:800;color:var(--mut);font-size:14px;white-space:nowrap;min-width:64px;text-align:center}
 .nb:focus-visible,.jump:focus-visible,.pg button:focus-visible{outline:3px solid var(--worker);outline-offset:2px}
 </style>
-<div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);pointer-events:none"></div>
 <div class="desk">
   <div class="book" id="book" aria-roledescription="book"><div class="stack" id="stack"></div><div class="stage" id="stage"></div></div>
   <div class="bar">
@@ -70,7 +68,6 @@ button{font:inherit;color:inherit}
 .ill{flex:none;width:100%}
 .ill svg{display:block;width:100%;height:auto}
 .pg{padding-bottom:52px}
-.pg:not(.cov .pg){background:linear-gradient(rgba(255,255,255,0),var(--paper) 70%) 0 100%/100% 44px no-repeat local,radial-gradient(farthest-side at 50% 100%,rgba(60,40,20,.22),transparent) 0 100%/100% 16px no-repeat scroll}
 .flap{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .flap.open{top:0}
 .ftab{pointer-events:auto;margin-bottom:-2px;min-height:40px;padding:0 16px;border-radius:12px 12px 0 0;border:2px solid light-dark(#e4c99a,#5a4c6a);border-bottom:0;background:light-dark(#fff4df,#2e2838);font:800 14px Nunito,sans-serif;cursor:pointer;color:var(--ink);flex:none}
@@ -714,9 +711,8 @@ function turnDial(o){const c=60,r=46,rad=a=>a*Math.PI/180,pt=(a,R)=>[c+R*Math.co
 /* ---------- the book ---------- */
 const book=$("book"),stage=$("stage");let spread=false,leaves=[],cur=0,pw=400;
 const pagesPer=()=>spread?2:1,nLeaves=()=>spread?N/2:N;
-function sizes(){const vv=window.visualViewport,vw=innerWidth,vh=Math.floor(Math.min(innerHeight,vv?vv.height:innerHeight,document.documentElement.clientHeight||innerHeight));document.documentElement.style.setProperty("--vh",vh+"px");spread=vw>=900&&vh>=560;
- const sab=($("sab")||{}).offsetHeight||0,barH=(document.querySelector(".bar")||{}).offsetHeight||56,room=vh-barH-12-20-sab-6;
- if(spread){pw=Math.floor(Math.min((vw-60)/2,500));var ph=Math.floor(Math.min(room,pw*1.42,720))}else{pw=Math.floor(Math.min(vw-20,480));var ph=Math.floor(Math.min(room,780))}
+function sizes(){const vw=innerWidth,vh=innerHeight;spread=vw>=900&&vh>=560;
+ if(spread){pw=Math.floor(Math.min((vw-60)/2,500));var ph=Math.floor(Math.min(vh-90,pw*1.42,720))}else{pw=Math.floor(Math.min(vw-20,480));var ph=Math.floor(Math.min(vh-120,780))}
  const rs=document.documentElement.style;rs.setProperty("--pw",pw+"px");rs.setProperty("--ph",ph+"px");rs.setProperty("--bw",(spread?pw*2:pw)+"px");rs.setProperty("--lx",(spread?pw:0)+"px");
  book.className="book "+(spread?"spread":"single")}
 function face(p,side){if(p==null||p>=N)return`<div class="face ${side}"></div>`;const pg=PAGES[p];return`<div class="face ${side} ${pg.cls||""}" data-p="${p}">${pg.h}${pg.cls?"":`<div class="pno">${p}</div>`}</div>`}
@@ -911,7 +907,7 @@ book.addEventListener("input",e=>{if(e.target.id==="apl1g"){APL.g=Math.round(+e.
 reset(259);
 let lastSpread=null,rt;
 function onResize(){const v=visible()[0]||0;const wasSpread=spread;sizes();if(lastSpread===null||wasSpread!==spread){lastSpread=spread;build(v)}else{layout(true);renderAll()}}
-addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(onResize,150)});if(window.visualViewport)visualViewport.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(onResize,150)});addEventListener("orientationchange",()=>setTimeout(onResize,300));
+addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(onResize,150)});
 onResize();
 }
 </script>
