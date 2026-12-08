@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>What Comes After Orange</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -27,12 +27,13 @@ button{font:inherit;color:inherit}
 <body>
 
 <style>
-.desk{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.desk{height:var(--vh,100%);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
 .book{position:relative;width:var(--bw);height:var(--ph);perspective:2600px}
 .stage{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.1,.2,1)}
 .leaf{position:absolute;top:0;left:var(--lx);width:var(--pw);height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.35,.1,.2,1),opacity .25s .65s}
 .leaf.flipped{transform:rotateY(-180deg)}
-.single .leaf.flipped{opacity:0;pointer-events:none}
+.single .leaf.flipped{opacity:0;pointer-events:none;visibility:hidden;transition:transform .9s cubic-bezier(.35,.1,.2,1),opacity .25s .65s,visibility 0s .9s}
+.face:not(.live) .bob,.face:not(.live) [class*="bob"]{animation-play-state:paused}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--paper);border-radius:4px 14px 14px 4px}
 .face.back{transform:rotateY(180deg);border-radius:14px 4px 4px 14px}
 .leaf.flipped>.front,.leaf:not(.flipped)>.back,.leaf.flipped>.front *,.leaf:not(.flipped)>.back *{pointer-events:none!important}
@@ -49,6 +50,7 @@ button{font:inherit;color:inherit}
 .pnum{font-weight:800;color:var(--mut);font-size:14px;white-space:nowrap;min-width:64px;text-align:center}
 .nb:focus-visible,.jump:focus-visible,.pg button:focus-visible{outline:3px solid var(--worker);outline-offset:2px}
 </style>
+<div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);pointer-events:none"></div>
 <div class="desk">
   <div class="book" id="book" aria-roledescription="book"><div class="stack" id="stack"></div><div class="stage" id="stage"></div></div>
   <div class="bar">
@@ -68,6 +70,7 @@ button{font:inherit;color:inherit}
 .ill{flex:none;width:100%}
 .ill svg{display:block;width:100%;height:auto}
 .pg{padding-bottom:52px}
+.pg:not(.cov .pg){background:linear-gradient(rgba(255,255,255,0),var(--paper) 70%) 0 100%/100% 44px no-repeat local,radial-gradient(farthest-side at 50% 100%,rgba(60,40,20,.22),transparent) 0 100%/100% 16px no-repeat scroll}
 .flap{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .flap.open{top:0}
 .ftab{pointer-events:auto;margin-bottom:-2px;min-height:40px;padding:0 16px;border-radius:12px 12px 0 0;border:2px solid light-dark(#e4c99a,#5a4c6a);border-bottom:0;background:light-dark(#fff4df,#2e2838);font:800 14px Nunito,sans-serif;cursor:pointer;color:var(--ink);flex:none}
@@ -407,7 +410,7 @@ const PAGES=[
  ${more(`Why this matters`,`<p>Writing “fruit” or “color” next to every sentence takes people and time. Guessing the next word needs no extra labels at all: any text already contains its own answers.</p><p>That's why real language models can learn from trillions of words. This kind of learning is called <b>self-supervised</b>: the data supervises itself.</p>`)}</div>`},
 /*4*/ {t:"One sentence, many slips",h:`<div class="pg"><h2>One sentence, many slips</h2><div class="ill">${scene({id:"p4",on:[1,2,3,4],w:"Next word is…",c:"It said cake!"})}</div>
  <p class="story">Every slip asks the same question: <b>what word comes next?</b> One sentence makes several slips, all at once:</p>${slipFan([["we","ate"],["we ate","orange"],["we ate orange","cake"]])}
- <p class="story" style="font-size:16px">The worker answers all of them together, then makes <b>one nudge</b> for the whole stack.</p></div>`},
+ <p class="story" style="font-size:16px">Each slip has the real next word on the back. The worker answers them all, sees how wrong he was overall, then makes <b>one nudge</b> for the whole stack.</p>${more(`How does the worker know how wrong he was?`,`<h4>The answer is on the back of every slip</h4><p>Each slip comes straight from the storybook, so the real next word is already known. The worker doesn't give one guess: he shares out his <b>chance</b> across all 10 words in the dictionary.</p><p>If he gave the real word a big chance, he's only a little surprised. If he gave it a tiny chance, he's very surprised. The coach adds up the surprise on every slip in the stack and takes the average. That one number says how wrong the whole stack was.</p><h4>How big a nudge?</h4><p>Just like the apple price. He wiggles each number in his rulebook a tiny bit and watches the surprise. If it shrinks, he nudges that way; if it grows, the other way. A number that changes the surprise a lot gets a bigger nudge, one that barely matters gets a tiny one. Every nudge stays small, so one stack can't undo everything learned before.</p><p class="small">You'll watch this happen in Step 10.</p><h4>Pictures play the guessing game too</h4><div class="ill" style="max-width:170px;align-self:center"><svg viewBox="0 0 160 160" role="img" aria-label="A picture cut into 16 squares: sky on top, grass below, with one grass square covered by a question mark card"><rect x="4" y="4" width="36" height="36" rx="3" fill="#8fd3ff"/><rect x="42" y="4" width="36" height="36" rx="3" fill="#8fd3ff"/><rect x="80" y="4" width="36" height="36" rx="3" fill="#8fd3ff"/><rect x="118" y="4" width="36" height="36" rx="3" fill="#8fd3ff"/><rect x="4" y="42" width="36" height="36" rx="3" fill="#8fd3ff"/><rect x="42" y="42" width="36" height="36" rx="3" fill="#8fd3ff"/><rect x="80" y="42" width="36" height="36" rx="3" fill="#8fd3ff"/><rect x="118" y="42" width="36" height="36" rx="3" fill="#8fd3ff"/><rect x="4" y="80" width="36" height="36" rx="3" fill="#7cc46a"/><rect x="42" y="80" width="36" height="36" rx="3" fill="#7cc46a"/><rect x="118" y="80" width="36" height="36" rx="3" fill="#7cc46a"/><rect x="4" y="118" width="36" height="36" rx="3" fill="#5aa64a"/><rect x="42" y="118" width="36" height="36" rx="3" fill="#5aa64a"/><rect x="80" y="118" width="36" height="36" rx="3" fill="#5aa64a"/><rect x="118" y="118" width="36" height="36" rx="3" fill="#5aa64a"/><circle cx="128" cy="30" r="14" fill="#ffd166"/><g class="pop"><rect x="80" y="80" width="36" height="36" rx="4" fill="var(--paper)" stroke="var(--blend)" stroke-width="3" stroke-dasharray="5 4"/><text x="98" y="108" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="26" fill="var(--blend)">?</text></g></svg></div><p>The same game works with pictures. A picture can be cut into little squares, like puzzle pieces. Cover one square and the machine guesses what's hiding there: “Sky above, grass all around… probably more grass!” Then it checks, gets nudged and tries again, millions of times.</p><p>Some picture machines learn a different way: they sprinkle fuzz (random speckles) over a whole picture and practise wiping it away, bit by bit, until the picture looks clear. Different game, same guess, check and nudge.</p>`)}</div>`},
 /*5*/ {t:"Snip, snip!",h:null},
 /*6*/ {t:"Who sits where?",h:null},
 /*7*/ {t:"The storybook",h:`<div class="pg"><h2>The whole storybook</h2><p class="story">To keep things small enough to watch, our room will learn from <b>just these 8 sentences</b>. Real language models learn from billions of pages: books, websites, articles, code and more.</p><p class="story" style="font-size:16px">The coach never says which words go together. Can you spot the pattern?</p>
@@ -576,7 +579,7 @@ PAGES.splice(2,0,{t:"Numbers describe concepts",h:`<div class="pg"><h2>Numbers d
  <p class="small">Made-up names and amounts, just to show the idea.</p>
  <p class="story">So “car” leans a lot toward <i>moves things</i>, a lot toward <i>has wheels</i>, a little toward <i>a company</i>. In a real model nobody names these directions: training finds them, because they help guess the next word.</p>
  ${more(`Dimensions and ideas`,`<p><b>You can know a word by the company it keeps.</b> That old idea from linguistics is what training discovers: “car” and “train” keep similar company (tracks, wheels, drive, ride), so their numbers drift together.</p><p><b>Ideas are usually directions, not single numbers.</b> The made-up chart pretends each column is one idea. Real models are messier: an idea like “moves things” is usually a direction that mixes many numbers, and each number mixes many ideas. That's why reading a single number tells you little.</p><p><b>Directions can be combined.</b> In some word-vector models, going from “king” the way you'd go from “man” to “woman” lands near “queen”.</p><p><b>Context changes the numbers.</b> A word's starting numbers are the same everywhere, but after attention looks around, “orange” in “orange juice” and “orange” in “orange shirt” end up with different numbers. That's what this whole book is about.</p>`)}</div>`});
-PAGES.splice(2,0,{t:"What is an LLM?",h:`<div class="pg"><h2>What is an LLM?</h2><p class="story" style="font-size:16px">An <b>LLM</b> (large language model) has read an enormous amount of text and learned to guess the next word so well that it can answer questions and write stories. ChatGPT (OpenAI), Gemini (Google), Claude (Anthropic) and Llama (Meta) are all LLMs.</p>
+PAGES.splice(2,0,{t:"What is an LLM?",h:`<div class="pg"><h2>What is an LLM?</h2><p class="story" style="font-size:16px">An <b>LLM</b> (large language model) has read an enormous amount of text and learned to guess the next word so well that it can answer questions and write stories. ChatGPT (OpenAI), Gemini (Google), Claude (Anthropic) and Llama (Meta) are all LLMs. Many read pictures too, cut into little squares treated almost like words.</p>
  <p class="story" style="font-size:16px;margin-bottom:-4px">Building one happens in stages:</p>
  <div class="stages">
  <div class="fade" style="animation-delay:.1s"><b>1</b><div><h4>Pretraining</h4>Read billions of pages, guess each next word, nudge its numbers.</div></div>
@@ -712,8 +715,9 @@ function turnDial(o){const c=60,r=46,rad=a=>a*Math.PI/180,pt=(a,R)=>[c+R*Math.co
 /* ---------- the book ---------- */
 const book=$("book"),stage=$("stage");let spread=false,leaves=[],cur=0,pw=400;
 const pagesPer=()=>spread?2:1,nLeaves=()=>spread?N/2:N;
-function sizes(){const vw=innerWidth,vh=innerHeight;spread=vw>=900&&vh>=560;
- if(spread){pw=Math.floor(Math.min((vw-60)/2,500));var ph=Math.floor(Math.min(vh-90,pw*1.42,720))}else{pw=Math.floor(Math.min(vw-20,480));var ph=Math.floor(Math.min(vh-86,780))}
+function sizes(){const vv=window.visualViewport,vw=innerWidth,vh=Math.floor(Math.min(innerHeight,vv?vv.height:innerHeight,document.documentElement.clientHeight||innerHeight));document.documentElement.style.setProperty("--vh",vh+"px");spread=vw>=900&&vh>=560;
+ const sab=($("sab")||{}).offsetHeight||0,barH=(document.querySelector(".bar")||{}).offsetHeight||56,room=vh-barH-12-20-sab-6;
+ if(spread){pw=Math.floor(Math.min((vw-60)/2,500));var ph=Math.floor(Math.min(room,pw*1.42,720))}else{pw=Math.floor(Math.min(vw-20,480));var ph=Math.floor(Math.min(room,780))}
  const rs=document.documentElement.style;rs.setProperty("--pw",pw+"px");rs.setProperty("--ph",ph+"px");rs.setProperty("--bw",(spread?pw*2:pw)+"px");rs.setProperty("--lx",(spread?pw:0)+"px");
  book.className="book "+(spread?"spread":"single")}
 function face(p,side){if(p==null||p>=N)return`<div class="face ${side}"></div>`;const pg=PAGES[p];return`<div class="face ${side} ${pg.cls||""}" data-p="${p}">${pg.h}${pg.cls?"":`<div class="pno">${p}</div>`}</div>`}
@@ -906,7 +910,7 @@ book.addEventListener("input",e=>{if(e.target.id==="apl1g"){APL.g=Math.round(+e.
 reset(259);
 let lastSpread=null,rt;
 function onResize(){const v=visible()[0]||0;const wasSpread=spread;sizes();if(lastSpread===null||wasSpread!==spread){lastSpread=spread;build(v)}else{layout(true);renderAll()}}
-addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(onResize,150)});
+addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(onResize,150)});if(window.visualViewport)visualViewport.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(onResize,150)});addEventListener("orientationchange",()=>setTimeout(onResize,300));
 onResize();
 }
 </script>
