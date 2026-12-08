@@ -32,8 +32,9 @@ button{font:inherit;color:inherit}
 .stage{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.1,.2,1)}
 .leaf{position:absolute;top:0;left:var(--lx);width:var(--pw);height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.35,.1,.2,1),opacity .25s .65s}
 .leaf.flipped{transform:rotateY(-180deg)}
-.single .leaf:not(.flipped){opacity:1}
-.single .leaf.flipped{opacity:0;pointer-events:none;visibility:hidden;transition:transform .9s cubic-bezier(.35,.1,.2,1),opacity .25s .65s,visibility 0s .9s}
+.single .leaf{transition:transform .9s cubic-bezier(.35,.1,.2,1)}
+.single .leaf:not(.cur-leaf):not(.turning){visibility:hidden;opacity:0;pointer-events:none}
+.single .leaf.cur-leaf,.single .leaf.turning{visibility:visible;opacity:1}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--paper);border-radius:4px 14px 14px 4px}
 .face.back{transform:rotateY(180deg);border-radius:14px 4px 4px 14px}
 .leaf.flipped>.front,.leaf:not(.flipped)>.back,.leaf.flipped>.front *,.leaf:not(.flipped)>.back *{pointer-events:none!important}
@@ -43,7 +44,7 @@ button{font:inherit;color:inherit}
 .leaf.turning .face::after{animation:shade .9s ease-in-out}
 @keyframes shade{0%,100%{opacity:0}50%{opacity:1}}
 .stack{position:absolute;top:6px;bottom:-6px;left:var(--lx);width:var(--pw);border-radius:4px 14px 14px 4px;background:light-dark(#e6dccb,#2b2635);z-index:-1}
-.bar{position:relative;z-index:20;display:flex;align-items:center;gap:8px;width:min(var(--bw),760px);justify-content:space-between;flex:none}
+.bar{position:relative;z-index:20;display:flex;align-items:center;gap:8px;width:min(var(--bw),760px);justify-content:space-between;flex:none;touch-action:manipulation}
 .nb{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);cursor:pointer;font-size:20px;font-weight:800;flex:none}
 .nb:disabled{opacity:.35;cursor:default}
 .jump{flex:1 1 0;width:0;max-width:320px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font:700 16px Nunito,sans-serif;padding:0 10px}
@@ -731,7 +732,7 @@ function build(keepPage){sizes();const n=nLeaves();let h="";for(let i=0;i<n;i++)
  layout(true);$("jump").innerHTML=PAGES.map((p,i)=>`<option value="${i}">${i===0?"Cover":i===N-1?"Back cover":"Page "+i+" · "+p.t}</option>`).join("");
  requestAnimationFrame(()=>{renderAll();afterTurn()})}
 function visible(){if(spread)return[2*cur-1,2*cur].filter(p=>p>=0&&p<N);return[Math.min(cur,N-1)]}
-function layout(instant){const n=leaves.length;leaves.forEach((L,i)=>{if(instant)L.style.transition="none";L.classList.toggle("flipped",i<cur);L.style.zIndex=i<cur?i+1:n-i+1;if(instant){void L.offsetWidth;L.style.transition=""}});
+function layout(instant){const n=leaves.length;leaves.forEach((L,i)=>{if(instant)L.style.transition="none";L.classList.toggle("flipped",i<cur);L.classList.toggle("cur-leaf",!spread&&i===cur);L.style.zIndex=i<cur?i+1:n-i+1;if(instant){void L.offsetWidth;L.style.transition=""}});
  stage.style.transform=spread?(cur===0?`translateX(${-pw/2}px)`:cur===n?`translateX(${pw/2}px)`:"none"):"none";$("stack").style.display=spread&&cur>0&&cur<n?"block":"none";
  const v=visible();$("pnum").textContent=v.length===2?`pages ${v[0]}–${v[1]}`:v[0]===0?"cover":v[0]===N-1?"back cover":`page ${v[0]}`;$("prev").disabled=cur===0;$("next").disabled=cur===n;$("jump").value=v[v.length-1]}
 function afterTurn(){const v=visible();if(v.includes(IDX.step10)&&!S.nudged){nudge();rSlow();rTrain()}
@@ -741,7 +742,7 @@ function closeFlaps(){mmStopAll();stage.querySelectorAll(".flap.open").forEach(f
 let tLayout=null,tAfter=null;
 function turnTo(n){const max=leaves.length;n=Math.max(0,Math.min(max,n));if(n===cur)return;clearTimeout(tLayout);clearTimeout(tAfter);closeFlaps();const dir=n>cur?1:-1;
  const moving=dir>0?leaves.slice(cur,n):leaves.slice(n,cur);moving.forEach((L,k)=>{L.style.zIndex=max+5+k;L.classList.add("turning");L.style.transitionDelay=(Math.min(k,6)*60)+"ms";setTimeout(()=>{L.classList.remove("turning");L.style.transitionDelay=""},1000+k*60)});
- cur=n;const n2=leaves.length;leaves.forEach((L,i)=>{L.style.opacity="";L.classList.toggle("flipped",i<cur)});stage.style.transform=spread?(cur===0?`translateX(${-pw/2}px)`:cur===n2?`translateX(${pw/2}px)`:"none"):"none";
+ cur=n;const n2=leaves.length;leaves.forEach((L,i)=>{L.style.opacity="";L.classList.toggle("flipped",i<cur);L.classList.toggle("cur-leaf",!spread&&i===cur)});stage.style.transform=spread?(cur===0?`translateX(${-pw/2}px)`:cur===n2?`translateX(${pw/2}px)`:"none"):"none";
  tLayout=setTimeout(()=>layout(false),950);const v=visible();$("pnum").textContent=v.length===2?`pages ${v[0]}–${v[1]}`:v[0]===0?"cover":v[0]===N-1?"back cover":`page ${v[0]}`;$("prev").disabled=cur===0;$("next").disabled=cur===n2;$("jump").value=v[v.length-1];
  tAfter=setTimeout(afterTurn,500)}
 const goPage=p=>turnTo(spread?Math.round((p+(p%2?1:0))/2):p);
