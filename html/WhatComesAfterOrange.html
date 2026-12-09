@@ -400,7 +400,7 @@ const words=t=>t.map((w,i)=>`<span class="wd" style="color:${KC(w)}">${w}<sup>${
 const slipFan=list=>`<div class="ill" style="max-width:360px;align-self:center"><svg viewBox="0 0 360 ${list.length*34+16}" role="img" aria-label="A stack of next-word slips">${list.map(([a,b],i)=>`<g class="fan" style="--fy:${i*34}px;--fd:${.2+i*.25}s"><rect x="${14+i*6}" y="6" width="320" height="30" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><text x="${28+i*6}" y="27" font-family="Baloo 2" font-weight="800" font-size="17" fill="var(--ink)">${a} <tspan fill="var(--mut)">→</tspan> <tspan fill="var(--fruit)">${b}</tspan></text></g>`).join("")}</svg></div>`;
 const PAGES=[
 /*0 cover*/ {cls:"cov",t:"Cover",h:`<div class="spine"></div><div class="frame"></div><div class="pg">
- <h1>What Comes After Orange?</h1><div class="sub">The guess-the-next-word game every real language model plays</div><div class="auth">by Vinoo Nedungadan</div>
+ <h1>What Comes After Orange?</h1><div class="sub">The guess-the-next-word game every real language model plays</div>
  <div class="ill" style="max-width:420px"><svg viewBox="0 0 400 270" role="img" aria-label="An orange wondering which word comes next: cake or shirts">
  <g fill="#fff">${[[40,30],[350,40],[300,14],[90,110],[370,150],[20,180]].map(([x,y])=>`<circle class="twinkle" cx="${x}" cy="${y}" r="3"/>`).join("")}</g>
  <g class="bob">${ORANGE(200,160,62)}</g>
