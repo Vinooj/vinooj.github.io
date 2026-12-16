@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peeking Inside the Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a bedtime picture book with real math tucked inside: warm, playful, exact
+   IDEA a hardcover children's book lying open on a table; pages turn with a 3D curl
+   PICTURE the book itself: cover art of a big orange, the worker's room and the coach; each page has one moving drawing
+   COLOUR table sand, paper ivory, orange cloth cover, fruit orange, color violet, worker blue, coach teal, red pen
+   TYPE Baloo 2 headings, Nunito story text
+   LAYOUT laptop: two-page spread centered; phone: one page fills the screen, controls under it */
+:root{color-scheme:light dark;--desk:light-dark(#efe4d2,#17141d);--paper:light-dark(#fffdf7,#221e2b);--ink:light-dark(#241d2c,#f2eef8);--mut:light-dark(#6b6277,#aaa2b9);--line:light-dark(#ebe3d6,#353042);--cloth:#ef7a12;--cloth2:#c85d05;--fruit:light-dark(#e8640f,#ff9a4d);--color:light-dark(#7a4fe0,#ad90ff);--orange:#ff8c1a;--leaf:#2f9e4f;--worker:light-dark(#2f6fe4,#6f9fff);--coach:light-dark(#0e9b74,#3fd3a6);--red:light-dark(#e03131,#ff6b6b);--blend:light-dark(#d6337a,#ff6aa8);--up:light-dark(#1f9d55,#4ade80);--dn:light-dark(#e03131,#ff6b6b);--chip:light-dark(#f4efe6,#2c2737)}
+:root{--apr:light-dark(#e63946,#ff6b74);--apv:light-dark(#7a4fe0,#ad90ff);--apv2:light-dark(#cfc2fb,#4a3b7a);--apmiss:light-dark(#f59f00,#ffc14d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--desk);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.desk{height:100dvh;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.book{position:relative;width:var(--bw);height:var(--ph);perspective:2600px;z-index:1;isolation:isolate}
+.stage{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.1,.2,1)}
+.leaf{position:absolute;top:0;left:var(--lx);width:var(--pw);height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.35,.1,.2,1),opacity .25s .65s}
+.leaf.flipped{transform:rotateY(-180deg)}
+.single .leaf{transition:transform .9s cubic-bezier(.35,.1,.2,1)}
+.single .leaf:not(.cur-leaf):not(.turning){visibility:hidden;opacity:0;pointer-events:none}
+.single .leaf.cur-leaf,.single .leaf.turning{visibility:visible;opacity:1}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--paper);border-radius:4px 14px 14px 4px}
+.face.back{transform:rotateY(180deg);border-radius:14px 4px 4px 14px}
+.leaf.flipped>.front,.leaf:not(.flipped)>.back,.leaf.flipped>.front *,.leaf:not(.flipped)>.back *{pointer-events:none!important}
+.spread .face.front:not(.cov)::before{content:"";position:absolute;inset:0 auto 0 0;width:34px;background:linear-gradient(90deg,rgba(60,40,20,.16),transparent);pointer-events:none;z-index:3}
+.spread .face.back::before{content:"";position:absolute;inset:0 0 0 auto;width:34px;background:linear-gradient(270deg,rgba(60,40,20,.16),transparent);pointer-events:none;z-index:3}
+.face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 70%);opacity:0;pointer-events:none;z-index:4}
+.leaf.turning .face::after{animation:shade .9s ease-in-out}
+@keyframes shade{0%,100%{opacity:0}50%{opacity:1}}
+.stack{position:absolute;top:6px;bottom:-6px;left:var(--lx);width:var(--pw);border-radius:4px 14px 14px 4px;background:light-dark(#e6dccb,#2b2635);z-index:-1}
+.bar{position:relative;z-index:20;display:flex;align-items:center;gap:8px;width:min(var(--bw),760px);justify-content:space-between;flex:none;touch-action:manipulation}
+.nb{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);cursor:pointer;font-size:20px;font-weight:800;flex:none}
+.nb:disabled{opacity:.35;cursor:default}
+.jump{flex:1 1 0;width:0;max-width:320px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font:700 16px Nunito,sans-serif;padding:0 10px}
+.pnum{font-weight:800;color:var(--mut);font-size:14px;white-space:nowrap;min-width:64px;text-align:center}
+.nb:focus-visible,.jump:focus-visible,.pg button:focus-visible{outline:3px solid var(--worker);outline-offset:2px}
+</style>
+<div class="desk">
+  <div class="book" id="book" aria-roledescription="book"><div class="stack" id="stack"></div><div class="stage" id="stage"></div></div>
+  <div class="bar">
+    <button class="nb" id="prev" aria-label="Previous page">◀</button>
+    <select class="jump" id="jump" aria-label="Jump to a chapter"></select>
+    <span class="pnum" id="pnum"></span>
+    <button class="nb" id="next" aria-label="Next page">▶</button>
+  </div>
+</div>
+
+<style>
+.pg{position:absolute;inset:0;padding:22px 24px 34px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;touch-action:pan-y}
+.pg h2{font-size:clamp(24px,3.2vw,30px);font-weight:800}
+.pg>*{flex-shrink:0}
+.padbtn{position:absolute;top:8px;right:10px;z-index:7;width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer;border-radius:10px;transform-origin:50% 90%}
+.padbtn:hover{transform:rotate(-8deg) scale(1.12)}
+.live .padbtn{animation:padhi 5s ease-in-out 1.2s infinite}
+@keyframes padhi{0%,72%,100%{transform:none}76%{transform:translateY(-6px) rotate(-10deg)}80%{transform:translateY(0) rotate(8deg)}84%{transform:translateY(-3px) rotate(-6deg)}88%{transform:rotate(3deg)}92%{transform:none}}
+.live .padsp{animation:padsp 5s ease-in-out 1.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes padsp{0%,70%,100%{opacity:0;transform:scale(.3)}78%,88%{opacity:1;transform:scale(1.2) rotate(20deg)}}
+.live .padeye{animation:padblink 4.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes padblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.15)}}.padbtn:focus-visible{outline:3px solid var(--worker);outline-offset:2px}
+.padbtn svg{display:block;width:100%;height:100%}
+.face:not(.cov):not(.bcov) .pg>h2:first-child{padding-right:42px}
+.story{margin:0;font-size:18px;line-height:1.5}
+.small{font-size:14px;color:var(--mut);margin:0}
+.fr{color:var(--fruit)}.co{color:var(--color)}.wk{color:var(--worker)}.cc{color:var(--coach)}
+.ill{flex:none;width:100%}
+.ill svg{display:block;width:100%;height:auto}
+.pg{overflow-x:hidden;padding-bottom:60px}
+.mmx,.hm,.mask,.wrow,.etab,.rt{max-width:100%;overflow-x:auto}
+.single .pno{right:14px;pointer-events:none}
+.flap{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.flap.open{top:0}
+.ftab{pointer-events:auto;margin-bottom:-2px;min-height:40px;padding:0 16px;border-radius:12px 12px 0 0;border:2px solid light-dark(#e4c99a,#5a4c6a);border-bottom:0;background:light-dark(#fff4df,#2e2838);font:800 14px Nunito,sans-serif;cursor:pointer;color:var(--ink);flex:none}
+.fbody{display:none;pointer-events:auto;width:100%;flex:1;overflow-y:auto;background:light-dark(#fff4df,#2e2838);border-top:2px dashed light-dark(#e4c99a,#5a4c6a);padding:16px 22px 40px;font-size:16px;line-height:1.55;transform-origin:bottom;touch-action:pan-y}
+.flap.open .fbody{display:block;animation:unfold .45s cubic-bezier(.3,1.2,.5,1)}
+@keyframes unfold{from{transform:scaleY(.05);opacity:.3}}
+.fbody h3{font-size:25px;margin:0 0 8px}
+.fbody h4{font:800 18px "Baloo 2",sans-serif;margin:14px 0 4px}
+.fbody p{margin:6px 0}.fbody ul,.fbody ol{padding-left:22px;margin:4px 0}.fbody li{margin:5px 0}
+.fbody .num{background:var(--paper);margin:8px 0}
+.mcard{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0}.mcard h4{margin-top:2px}
+.pno{position:absolute;bottom:10px;font:700 13px "Baloo 2",sans-serif;color:var(--mut)}
+.front .pno{right:18px}.back .pno{left:18px}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);cursor:pointer;font-weight:800;font-size:15px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--ink);color:var(--paper)}
+.btn.on{background:var(--ink);color:var(--paper)}
+.gt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin:6px 0;background:var(--paper);border-radius:10px}.gt th,.gt td{padding:4px;text-align:center}.gt td:first-child{text-align:left;font-weight:700;font-size:13px;color:var(--mut)}.gt tr.sc td{border-top:1.5px solid var(--line);padding-top:7px}.gcell{display:flex;flex-direction:column;align-items:center;gap:2px}.gcell small{font-size:11px}.gcell i{display:block;width:100%;max-width:70px;height:7px;border-radius:4px;background:light-dark(#e9e1d3,#3a3446);overflow:hidden}.gcell u{display:block;height:100%;border-radius:4px}
+.fml{display:flex;align-items:center;justify-content:center;gap:10px;font:italic 20px/1.2 "Times New Roman",Georgia,serif;margin:8px 0;padding:10px;background:var(--paper);border:2px solid var(--line);border-radius:12px;overflow-x:auto}.fml sub,.fml sup{font-size:.7em}.fml sup sub{font-size:.85em}.frac{display:inline-flex;flex-direction:column;align-items:center;text-align:center}.frac>span{padding:2px 6px;display:flex;align-items:center;gap:4px}.frac>span:first-child{border-bottom:2px solid currentColor}.sig{display:inline-flex;flex-direction:column;align-items:center;font-style:normal;font-size:1.3em;line-height:1}.sig small{font:italic 11px/1.1 "Times New Roman",Georgia,serif;white-space:nowrap}.btn.on:disabled{opacity:1}
+.btn.flash{background:var(--ink);color:var(--paper);transition:none}
+.glab{font-size:13px;font-weight:800;color:var(--mut);margin-bottom:-4px}
+.row3{display:flex;gap:8px;flex-wrap:wrap}.row3 .btn{flex:1}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font-weight:800;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.num{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
+.num div{margin:1px 0}
+.wd{font:700 18px "Baloo 2",sans-serif}
+.wd sup{font-size:12px;color:var(--mut);margin-left:1px}
+.box{position:relative;height:var(--h,220px);flex:none}
+.box>svg{position:absolute;inset:0;width:100%;height:100%}
+.guess{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-weight:800;font-size:15px}
+.gbar{height:16px;border-radius:8px;display:flex;overflow:hidden;background:var(--line)}
+.gbar i{display:block;height:100%;transition:width .5s}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-weight:800}
+.bars .b{height:22px;border-radius:11px;background:var(--worker);transform-origin:left}
+.hm{display:grid;gap:4px;justify-content:center;align-items:center;font-variant-numeric:tabular-nums;margin:2px 0}
+.hm .c{height:34px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:15px;padding:0 6px;white-space:nowrap}
+.hm .a,.ta{background:light-dark(#fff0b3,#4a3d12)}.hm .b,.tb{background:light-dark(#d6e8ff,#1d3352)}
+.ta,.tb{border-radius:5px;padding:0 4px;white-space:nowrap}
+.hm .r{background:var(--ink);color:var(--paper)}
+.hm .h{font:800 16px "Baloo 2",sans-serif;text-align:center}
+.hm .lab{font-size:12px;color:var(--mut);font-weight:700}
+.dials{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.td{margin:0;width:min(112px,calc((100% - 18px)/4));text-align:center}.td figcaption{font-size:12px!important}.td svg{display:block;width:100%;height:auto}.td figcaption{font-size:13px;line-height:1.3}
+.wm .g.g3{grid-template-columns:repeat(3,38px)}.wm .g3 .c{font-size:12px;height:28px}
+.wrow{flex-wrap:wrap;row-gap:8px}
+.hm .g3c,.tg3c{background:light-dark(#dcf5e3,#173a26)}
+.tg3c{border-radius:5px;padding:0 4px;white-space:nowrap}
+.mask{display:grid;gap:3px;align-items:center;font-weight:800}
+.mask .mh{font:800 15px "Baloo 2",sans-serif;text-align:center;padding:0 4px}
+.mask .mc{height:34px;border-radius:8px;display:grid;place-items:center}
+.mask .ok{background:light-dark(#dcf7e6,#173826);color:var(--up)}.mask .no{background:repeating-linear-gradient(45deg,var(--line) 0 6px,transparent 6px 12px);border:2px solid var(--line)}
+.mask .me.ok{outline:3px solid var(--orange)}
+.hmap{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:5px 8px;align-items:center}
+.hmap .hh{font-size:12px;font-weight:800;color:var(--mut);text-align:center;line-height:1.2}
+.hmap .hw{font:800 17px "Baloo 2",sans-serif}
+.hmap .hc{height:20px;border-radius:6px;background:var(--chip);overflow:hidden}
+.hmap .hc i{display:block;height:100%;background:var(--worker);border-radius:6px;transform-origin:left}
+.mmx{display:grid;gap:4px;align-items:center;justify-content:center;margin:8px 0}
+.mmx .c{height:38px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;border:2px solid transparent;transition:transform .25s,background .25s,border-color .25s;white-space:nowrap}
+.mmx .w{background:var(--chip)}.mmx .x{background:light-dark(#ffe9c7,#4a3416)}.mmx .r{border:2px dashed var(--line);background:var(--paper)}
+.mmx .hl{border-color:var(--mut)}.mmx .x.hl{border-color:var(--orange)}
+.mmx .on{transform:scale(1.08);border-color:var(--red);background:light-dark(#ffe0d6,#4a2218)}
+.mmx .r.done{border:2px solid var(--fruit);background:light-dark(#fff1e6,#3a2516)}
+.mmx .lab{font-size:12px;color:var(--mut);text-align:center;font-weight:800}
+.mmx .rl{font-size:12px;color:var(--mut);text-align:right;padding-right:4px;white-space:nowrap}.mmx .ar{text-align:center;color:var(--mut)}
+.mrd{min-height:52px;background:var(--paper);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
+.mlp{display:grid;gap:6px}
+.mstep .ml{font-size:14px;color:var(--mut);margin-bottom:2px}.mstep .ml b{color:var(--ink)}
+.mrow{display:flex;flex-wrap:wrap;gap:3px}
+.mc{min-width:44px;height:30px;padding:0 4px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+.mc.o{background:light-dark(#ffe9c7,#4a3416)}.mc.w{background:light-dark(#e3dcff,#2f2650)}.mc.s{background:light-dark(#dcf5e3,#173a26)}
+.mc.zero{background:var(--chip);color:var(--mut);text-decoration:line-through}
+.arch{display:grid;gap:5px;font-size:13px;line-height:1.4}.arch>div{background:var(--chip);border-radius:10px;padding:6px 10px}
+.apeq{font:800 22px "Baloo 2",sans-serif;white-space:nowrap;overflow-x:auto}
+.apm{color:var(--apr)}.apc{color:var(--worker)}
+.asl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-weight:800;font-size:14px}
+.asl input{width:100%;height:26px;accent-color:var(--apv)}.asl output{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+.apshapes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.apshapes .btn{min-height:40px;font-size:14px}
+.apcatch{display:grid;gap:6px;font-size:14px;line-height:1.4}.apcatch>div{background:var(--chip);border-radius:10px;padding:6px 10px}
+.apdraw{touch-action:none;cursor:crosshair;user-select:none}
+.aptag{animation:swing 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+@keyframes swing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.rcpt{font:800 26px "Baloo 2",sans-serif;background:#fff;color:#1f1b2b;border:2px dashed #b9a88a;border-radius:8px;padding:8px 14px;align-self:flex-start}.rcpt span{color:#8a7a60;margin:0 6px}
+.stages{display:grid;gap:6px}.stages>div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;background:var(--chip);border-radius:12px;padding:8px 10px;font-size:15px;line-height:1.4}
+.stages b{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:800 16px "Baloo 2",sans-serif}.stages h4{margin:0;font:800 17px "Baloo 2",sans-serif}
+.shp{display:grid;gap:4px;font-size:15px}.shp>div{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--chip);border-radius:10px;padding:3px 10px}.shp b{font:800 17px "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}.shp p{margin:0;text-align:right;font-size:12px;color:var(--mut)}
+.aplnote{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start;background:light-dark(#fff0f0,#3a1f24);border:1.5px solid light-dark(#f7c1c1,#6b2e36);border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.4}
+.wrow{display:flex;justify-content:center;gap:12px}
+.wsep{width:2px;background:var(--line);border-radius:2px}
+.wm h4{margin:0 0 3px;text-align:center;font:800 17px "Baloo 2",sans-serif}
+.wm .g{display:grid;grid-template-columns:repeat(2,46px);gap:3px}
+.wm .c{height:30px;border-radius:7px;background:var(--chip);display:grid;place-items:center;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wm .c.up{background:light-dark(#dcf7e6,#173826);color:var(--up)}
+.wm .c.dn{background:light-dark(#fde2e2,#3d1d1d);color:var(--dn)}
+.tk{display:inline-flex;flex-direction:column;align-items:center;margin:4px 6px 4px 0}
+.tk b{font:600 19px "Baloo 2",sans-serif;background:var(--paper);border:2px dashed var(--fruit);border-radius:9px;padding:0 10px;white-space:pre}
+.tk small{font-size:12px;color:var(--mut)}
+.etab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.etab td,.etab th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.etab td:first-child,.etab th:first-child{text-align:left}
+.etab tr.on td{background:light-dark(#fff1dc,#33281a);font-weight:800}
+.etab tbody tr{cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 13px;border-radius:999px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font:600 17px "Baloo 2",sans-serif}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.verdict{font:800 34px/1 "Baloo 2",sans-serif}
+.sl{display:grid;gap:2px;font-weight:800;font-size:15px}
+.sl input{width:100%;accent-color:var(--fruit);height:26px}
+.fl{display:block;width:100%;text-align:left;background:var(--chip);border:0;border-radius:12px;padding:8px 12px;cursor:pointer;line-height:1.45;font-size:15px}
+.fl b{font:800 17px "Baloo 2",sans-serif;display:block}
+.tog{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer;font-weight:800;font-size:15px}
+.tog input{width:22px;height:22px;accent-color:var(--fruit)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stat{background:var(--chip);border-radius:10px;padding:6px 10px}
+.stat b{display:block;font:800 24px "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mut)}
+.pwr{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.pw{display:inline-flex;flex-direction:column;align-items:center;padding:2px 7px;border-radius:8px;background:light-dark(#fff,#2a2534);border:1.5px solid var(--line);font-weight:700;line-height:1.2}.pw i{font-style:normal;font-size:11px;color:var(--mut)}.pw.po{border-color:var(--orange);color:var(--orange)}.pw.pk{border-color:var(--c);color:var(--c)}
+.lsn0{grid-column:1/-1;font-size:12.5px;color:var(--mut);background:none!important;padding:0 2px!important}
+.lsn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lsn div{background:var(--chip);border-radius:10px;padding:4px 10px 6px;font-size:13px}.lsn b{font-variant-numeric:tabular-nums}.lsn i{display:block;height:6px;border-radius:3px;margin-top:3px;transition:width .5s}
+.rt{width:100%;border-collapse:collapse;font-size:15px}
+.rt td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.pill{display:inline-block;border-radius:999px;padding:0 9px;font-weight:800;font-size:12px;white-space:nowrap}
+.pill.l{background:light-dark(#dcf7e6,#173826);color:var(--up)}.pill.f{background:var(--chip);color:var(--mut)}
+.theend{font:800 48px "Baloo 2",sans-serif;text-align:center;color:var(--fruit);margin-top:8px}
+/* animations, replayed whenever a page comes into view (.live) */
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.sway{animation:sway 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 100%}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
+.twinkle{animation:tw 2s ease-in-out infinite}.twinkle:nth-child(2n){animation-delay:.7s}.twinkle:nth-child(3n){animation-delay:1.3s}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+.flutter{animation:flutter 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes flutter{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(-10px,-8px) rotate(6deg)}}
+.live .slide{animation:slide 1.8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slide{from{transform:translateX(140px)}to{transform:none}}
+.live .draw{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.5s .3s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.live .grow{animation:grow 1.1s .2s ease-out both}
+@keyframes grow{from{transform:scaleX(0)}}
+.live .pop{animation:pop .7s .3s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.live .spin{animation:spin 1.6s .3s ease-in-out both}
+@keyframes spin{from{transform:rotate(0)}}
+.live .snip{animation:snip 2.4s ease-in-out both}
+@keyframes snip{0%{transform:translateX(-40px)}100%{transform:translateX(250px)}}
+.live .apart{animation:apart 2.4s ease-in-out both}
+@keyframes apart{0%,60%{transform:none}100%{transform:translateY(var(--dy,0)) rotate(var(--rt,0deg))}}
+.live .flow{stroke-dasharray:9 7;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-32}}
+.live .wiggle{animation:wig 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wig{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+.live .blink{animation:blink 3.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.fan{transform:translateY(var(--fy))}
+.live .fan{animation:fan .9s var(--fd) cubic-bezier(.3,1.3,.5,1) both}
+@keyframes fan{from{transform:translateY(0)}}
+.live .fade{animation:fade 1s .2s both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+</style>
+<style>
+.cov{background:var(--cloth);color:#fff;border-radius:4px 14px 14px 4px}
+.cov .pg{padding:26px 24px;gap:6px;align-items:center;text-align:center;overflow:hidden}
+.cov .frame{position:absolute;inset:12px;border:3px solid rgba(255,255,255,.55);border-radius:6px 12px 12px 6px;pointer-events:none}
+.cov .spine{position:absolute;inset:0 auto 0 0;width:22px;background:var(--cloth2)}
+.cov h1{font-size:clamp(40px,5.4vw,56px);font-weight:800;color:#fff;text-shadow:3px 3px 0 var(--cloth2);margin-top:6px}
+.cov .ill{flex:1;display:flex;align-items:center;max-width:470px!important}
+.cov .auth{font:800 18px "Baloo 2",sans-serif;color:#fff;margin-top:4px}
+.cov .sub{font:700 17px Nunito,sans-serif;color:#fff6e6;max-width:30ch}
+.cov .by{margin-top:auto;margin-bottom:26px;font:700 14px Nunito,sans-serif;color:#ffe6c4}
+.cov .peel{position:absolute;right:0;bottom:0;width:58px;height:58px;background:linear-gradient(135deg,transparent 50%,var(--paper) 50%);border-top-left-radius:10px;animation:peel 2.4s ease-in-out infinite}
+@keyframes peel{0%,100%{width:44px;height:44px}50%{width:64px;height:64px}}
+.cov .hint{position:absolute;right:66px;bottom:16px;font:800 13px Nunito,sans-serif;color:#fff}
+.bcov{background:var(--cloth);color:#fff;border-radius:14px 4px 4px 14px}
+.bcov .pg{align-items:center;justify-content:center;text-align:center;gap:14px}
+.bcov p{max-width:30ch;margin:0;font-size:18px}
+
+/* ---- Peeking Inside the Room additions ---- */
+:root{--lens:light-dark(#0f8b8d,#3fd0d2);--lens2:#0a6668}
+.cov,.bcov{background:var(--lens)!important}.cov .spine{background:var(--lens2)}.cov h1{text-shadow:3px 3px 0 var(--lens2)}
+.x-kick{font:800 13px Nunito;color:var(--lens);text-transform:uppercase;letter-spacing:.06em}
+.x-q{font:800 19px/1.25 "Baloo 2",sans-serif;color:var(--lens)}
+.x-toc{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.x-toc li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;background:light-dark(#f4efe6,#2c2737);border-radius:12px;padding:6px 10px;font-size:14.5px;line-height:1.35}
+.x-toc li>b:first-child{font:800 17px "Baloo 2";color:var(--mut);text-align:center}
+.x-toc li.pv{outline:2.5px solid var(--lens)}.x-toc li.pv>b:first-child{color:var(--lens)}
+.x-toc em{font-style:normal;font-size:12px;font-weight:800;color:var(--lens);margin-left:4px}
+.x-lab{font-size:13px;font-weight:800;color:var(--mut)}
+.x-sent{display:flex;gap:6px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+.x-wd{display:flex;flex-direction:column;align-items:center;gap:3px}
+.x-wb{min-width:58px;min-height:44px;padding:4px 10px;border-radius:12px;border:2.5px solid var(--c);color:var(--c);background:var(--paper);font:800 18px "Baloo 2",sans-serif;cursor:pointer;position:relative;transition:opacity .2s}
+.x-wb.off{opacity:.35;border-style:dashed}.x-wb.off::after{content:"🙈";position:absolute;top:-12px;right:-10px;font-size:20px}
+.x-wb.me{box-shadow:0 0 0 4px light-dark(#ffe2c2,#4a3214)}
+.x-att{font-size:13px;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums;text-align:center}
+.x-att i{display:block;height:6px;border-radius:3px;background:var(--c);margin:2px auto 0;transition:width .4s}
+.x-res{background:light-dark(#f4efe6,#2c2737);border-radius:14px;padding:8px 12px;display:grid;gap:5px}
+.x-row{display:grid;grid-template-columns:118px 1fr 42px;gap:8px;align-items:center;font-size:14px}
+.x-row .x-bar{height:16px;border-radius:8px;background:light-dark(#e3ded3,#3a3e48);overflow:hidden;display:flex}
+.x-row .x-bar i{display:block;height:100%;transition:width .45s cubic-bezier(.3,1.2,.5,1)}
+.x-row b{font-variant-numeric:tabular-nums;text-align:right}
+.x-ver{font:800 15.5px/1.35 "Baloo 2",sans-serif;padding:7px 12px;border-radius:12px;background:light-dark(#e3f4f4,#1c3133);border-left:5px solid var(--lens)}
+.x-score{display:flex;gap:8px}.x-score div{flex:1;background:light-dark(#f4efe6,#2c2737);border-radius:12px;padding:5px 10px}
+.x-score span{display:block;font-size:12px;color:var(--mut);font-weight:700}.x-score b{font:800 20px "Baloo 2";font-variant-numeric:tabular-nums}
+.x-rng{width:100%;accent-color:var(--lens);height:28px}
+.x-ends{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800}
+.x-heat,.x-att2,.x-tool{border-collapse:separate;border-spacing:3px;width:100%;font-variant-numeric:tabular-nums}
+.x-heat th,.x-att2 th{font:800 14px "Baloo 2",sans-serif;text-align:right;padding:0 6px 0 0;white-space:nowrap}
+.x-heat tr:first-child th,.x-att2 tr:first-child th{text-align:center;font-size:13px}
+.x-heat td{text-align:center;font-size:13px;font-weight:700;border-radius:6px;padding:2px 0}
+.x-heat tr.hl th{text-decoration:underline;text-decoration-thickness:3px}
+.x-heat tr.hl td{outline:2.5px solid var(--ink);outline-offset:-1px}
+.x-att2 td{text-align:center;font-size:14px;font-weight:800;border-radius:8px;padding:8px 0;transition:background .3s}
+.x-att2 td.nope{background:none;color:var(--line)}
+.x-att2 tr.hl th{outline:3px solid var(--orange);border-radius:6px}
+.x-line{position:relative;height:150px;margin:4px 0}
+.x-axis{position:absolute;left:8%;right:8%;top:76px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--color),var(--line),var(--fruit))}
+.x-zero{position:absolute;top:66px;width:2px;height:24px;background:var(--mut);transform:translateX(-1px)}.x-zero span{position:absolute;top:24px;left:-4px;font-size:11px;color:var(--mut);font-weight:800}
+.x-dot{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;transition:left .5s cubic-bezier(.3,1.2,.5,1)}
+.x-dot i{width:12px;height:12px;border-radius:50%;background:var(--c);order:2}
+.x-dot span{font:800 13px "Baloo 2",sans-serif;color:var(--c);white-space:nowrap;order:1}
+.x-dot.x-th i{width:18px;height:18px;box-shadow:0 0 0 4px light-dark(#ffe2c2,#4a3214);order:0}.x-dot.x-th span{order:1}
+.x-vb{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}
+.x-tool{font-size:13.5px;border-spacing:0}
+.x-tool th{text-align:left;font-size:12px;color:var(--mut);padding:4px 6px;border-bottom:2px solid var(--line)}
+.x-tool td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.3}
+.x-tool td:first-child{font-weight:800;color:var(--lens)}
+.x-pb{display:grid;grid-template-columns:90px 1fr 40px;gap:6px;align-items:center;font-size:14px}
+.x-pb span{font:800 14px "Baloo 2",sans-serif;text-align:right;line-height:1.05}
+.x-pb b{text-align:right;font-variant-numeric:tabular-nums}
+.x-pt{position:relative;height:14px;background:light-dark(#e9e3d8,#3a3446);border-radius:7px}
+.x-pt i{position:absolute;top:0;bottom:0;border-radius:7px;transition:all .5s cubic-bezier(.3,1.2,.5,1)}
+.x-p0{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);z-index:1}
+.x-pth{margin-top:4px;padding-top:6px;border-top:2px dashed var(--line)}.x-pth .x-pt{height:18px}
+.x-leg{display:flex;gap:2px 12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.x-att2 th:first-child{width:64px}
+.x-att2,.x-heat{table-layout:fixed}
+.cov .sub b{font-weight:800;white-space:nowrap}
+.x-covtags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:2px 0}
+.x-covtags span{background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.7);color:#fff;border-radius:999px;padding:3px 12px;font:800 14px Nunito,sans-serif}
+</style>
+
+<script>
+const VOCAB=["we","ate","baked","wore","painted","orange","cake","slices","shirts","hats"];
+const GROUP={ate:"food",baked:"food",cake:"food",slices:"food",wore:"color",painted:"color",shirts:"color",hats:"color",we:"",orange:""};
+const CORPUS=[];[["ate","baked"],["wore","painted"]].forEach((vs,g)=>vs.forEach(v=>(g?["shirts","hats"]:["cake","slices"]).forEach(n=>CORPUS.push(["we",v,"orange",n]))));
+const D=3;const SPEED=[30,10];
+function rng(seed){let s=seed%2147483647||1;return()=>{s=s*16807%2147483647;return(s-1)/2147483646}}
+function init(seed){const r=rng(seed),u=a=>(r()*2-1)*a,P={E:{},U:{},b:{}},vec=a=>Array.from({length:D},()=>u(a));
+ VOCAB.forEach(w=>{P.E[w]=vec(.6);P.U[w]=vec(.6);P.b[w]=0});
+ const W=()=>Array.from({length:D},(_,i)=>Array.from({length:D},(_,j)=>(i===j?1:0)+u(.15)));P.WQ=W();P.WK=W();P.WV=W();return P}
+const mv=(M,x)=>M.map(r=>r.reduce((s,v,j)=>s+v*x[j],0));
+function rope(v,pos){const o=v.slice();for(let p=0;2*p+1<D;p++){const a=pos*SPEED[p]*Math.PI/180,x=v[2*p],y=v[2*p+1];o[2*p]=x*Math.cos(a)-y*Math.sin(a);o[2*p+1]=x*Math.sin(a)+y*Math.cos(a)}return o}
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const smax=a=>{const m=Math.max(...a),e=a.map(v=>Math.exp(v-m)),s=e.reduce((x,y)=>x+y,0);return e.map(v=>v/s)};
+function forward(P,toks){const n=toks.length,x=toks.map(w=>P.E[w]),q0=x.map(e=>mv(P.WQ,e)),k0=x.map(e=>mv(P.WK,e)),v=x.map(e=>mv(P.WV,e));
+ const q=q0.map((e,i)=>rope(e,i)),k=k0.map((e,i)=>rope(e,i)),sq=Math.sqrt(D);const pos=[];let loss=0,cnt=0;
+ for(let i=0;i<n;i++){const raw=[],s=[];for(let j=0;j<=i;j++){raw.push(dot(q[i],k[j]));s.push(raw[j]/sq)}
+  const a=smax(s),blend=Array(D).fill(0);a.forEach((w,j)=>{for(let d=0;d<D;d++)blend[d]+=w*v[j][d]});
+  const h=x[i].map((e,d)=>e+blend[d]),logit=VOCAB.map(w=>dot(h,P.U[w])+P.b[w]),p=smax(logit);
+  const target=toks[i+1];let L=null;if(target){L=-Math.log(p[VOCAB.indexOf(target)]);loss+=L;cnt++}
+  pos.push({raw,s,a,blend,h,logit,p,target,L})}
+ return{toks,x,q0,k0,q,k,v,pos,loss:cnt?loss/cnt:0}}
+function flat(P){const o=[];VOCAB.forEach(w=>{for(let d=0;d<D;d++)o.push(["E",w,d],["U",w,d]);o.push(["b",w])});["WQ","WK","WV"].forEach(m=>{for(let i=0;i<D;i++)for(let j=0;j<D;j++)o.push([m,i,j])});return o}
+const get=(P,k)=>k[0]==="b"?P.b[k[1]]:P[k[0]][k[1]][k[2]];
+const set=(P,k,v)=>{if(k[0]==="b")P.b[k[1]]=v;else P[k[0]][k[1]][k[2]]=v};
+const LAM={E:.01,W:.03};
+function total(P,toks){let L=forward(P,toks).loss;for(const w of VOCAB)L+=LAM.E*(dot(P.E[w],P.E[w])+dot(P.U[w],P.U[w]))/VOCAB.length;for(const m of["WQ","WK","WV"])for(let i=0;i<D;i++)for(let j=0;j<D;j++)L+=LAM.W*(P[m][i][j]-(i===j?1:0))**2;return L}
+function grads(P,toks){const G=new Map(),h=1e-4;for(const k of flat(P)){const o=get(P,k);set(P,k,o+h);const a=total(P,toks);set(P,k,o-h);const b=total(P,toks);set(P,k,o);G.set(k.join(","),{k,g:(a-b)/(2*h)})}return G}
+const LR={E:.4,U:.4,b:.4,W:.2};const lrOf=k=>LR[k[0]]??LR.W;
+function applyG(P,G){const d=[];for(const{k,g}of G.values()){const delta=-lrOf(k)*g;set(P,k,get(P,k)+delta);d.push({k,delta})}return d}
+function step(P,toks){return applyG(P,grads(P,toks))}
+function batchStep(P,list){const G=new Map();list.forEach(t=>{for(const[key,{k,g}]of grads(P,t)){const e=G.get(key);if(e)e.g+=g/list.length;else G.set(key,{k,g:g/list.length})}});return applyG(P,G)}
+function pickSentence(r,bias){let pool=CORPUS;if(bias&&r()<.8)pool=CORPUS.filter(s=>GROUP[s[1]]==="food");return pool[Math.floor(r()*pool.length)].slice()}
+if(typeof module!=="undefined")module.exports={VOCAB,GROUP,CORPUS,init,forward,step,batchStep,pickSentence,rng};
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=v=>(v<-0.0049?"−":"")+Math.abs(v).toFixed(2);
+const pct=v=>Math.round(v*100)+"%";
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const more=(t,h)=>`<div class="flap"><button class="ftab" data-act="flap" aria-expanded="false">Tell me more ▴</button><div class="fbody"><h3>${t}</h3>${h}</div></div>`;
+/* ---------- drawings ---------- */
+const WORKER=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-28" y="22" width="56" height="70" rx="18" fill="var(--worker)"/><rect x="-16" y="30" width="32" height="34" rx="6" fill="light-dark(#5b8ff0,#4a7ae0)"/><circle cx="0" cy="0" r="24" fill="#f2c39a"/><path d="M-24 -6 q24 -30 48 0 q-6 -16 -24 -16 q-18 0 -24 16z" fill="#5a3a22"/><g class="blink"><circle cx="-9" cy="2" r="7" fill="#fff" stroke="#1d1b26" stroke-width="2.5"/><circle cx="9" cy="2" r="7" fill="#fff" stroke="#1d1b26" stroke-width="2.5"/><circle cx="-9" cy="3" r="2.4" fill="#1d1b26"/><circle cx="9" cy="3" r="2.4" fill="#1d1b26"/></g><path d="M-8 14 q8 5 16 0" fill="none" stroke="#1d1b26" stroke-width="2" stroke-linecap="round"/></g>`;
+const COACH=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-29" y="26" width="58" height="104" rx="20" fill="var(--coach)"/><circle cx="0" cy="0" r="24" fill="#c98a5e"/><path d="M-24 -4 q24 -34 48 0z" fill="var(--red)"/><rect x="-42" y="-8" width="36" height="8" rx="4" fill="var(--red)"/><circle cx="-8" cy="4" r="3" fill="#1d1b26"/><circle cx="8" cy="4" r="3" fill="#1d1b26"/><path d="M-7 14 q7 4 14 0" fill="none" stroke="#1d1b26" stroke-width="2" stroke-linecap="round"/><rect x="26" y="40" width="36" height="48" rx="4" fill="light-dark(#c8a06a,#8a6a40)"/><rect x="31" y="48" width="26" height="34" fill="#fff"/><line x1="35" y1="56" x2="53" y2="56" stroke="#bbb" stroke-width="2"/><line x1="35" y1="64" x2="53" y2="64" stroke="#bbb" stroke-width="2"/><path class="draw" d="M35 74 l6 5 l11 -12" stroke="var(--red)" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+const ORANGE=(x,y,r,cls="")=>`<g class="${cls}"><circle cx="${x}" cy="${y}" r="${r}" fill="var(--orange)" stroke="#c25e00" stroke-width="${r/14}"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.18}" fill="#ffc27a" opacity=".8"/>${[...Array(9)].map((_,i)=>`<circle cx="${x+Math.cos(i*2.3)*r*.55}" cy="${y+Math.sin(i*2.3)*r*.55}" r="${r*.035}" fill="#d96f00"/>`).join("")}<g class="sway"><path d="M${x} ${y-r} q${r*.5} ${-r*.6} ${r*.9} ${-r*.35} q${-r*.4} ${r*.45} ${-r*.9} ${r*.35}z" fill="var(--leaf)"/></g><rect x="${x-r*.05}" y="${y-r*1.08}" width="${r*.1}" height="${r*.16}" fill="#6b4a2a"/></g>`;
+function scene(o){const on=n=>o.on.includes(n);const ac=n=>on(n)?(n===3?"var(--red)":n===4?"var(--worker)":"var(--coach)"):"var(--line)";
+ const bub=(x,y,w,t,col,tail)=>t?`<g class="pop"><rect x="${x}" y="${y}" width="${w}" height="36" rx="13" fill="var(--paper)" stroke="${col}" stroke-width="2.5"/><path d="M${tail} ${y+36} l7 11 l6 -11" fill="var(--paper)" stroke="${col}" stroke-width="2.5"/><rect x="${tail-2}" y="${y+32}" width="17" height="6" fill="var(--paper)"/><text x="${x+w/2}" y="${y+23}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="14" fill="var(--ink)">${esc(t)}</text></g>`:"";
+ const bw=t=>Math.min(300,Math.max(120,t.length*8+28));
+ return`<svg viewBox="0 0 680 300" role="img" aria-label="The worker inside the room and the coach outside"><defs><marker id="mk${o.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L9 5L1 9z" fill="context-stroke"/></marker></defs>
+ <rect x="6" y="64" width="400" height="230" rx="18" fill="light-dark(#e9e6f0,#2a2635)"/><rect x="6" y="252" width="400" height="42" fill="light-dark(#dcd6e6,#221e2b)"/>
+ <text x="24" y="92" font-family="Baloo 2" font-weight="800" font-size="18" fill="var(--mut)">inside the room</text>
+ <rect x="394" y="120" width="18" height="174" rx="4" fill="light-dark(#b07a3c,#7a5530)"/>
+ <text x="432" y="92" font-family="Baloo 2" font-weight="800" font-size="18" fill="light-dark(#8a5a00,#e6c48a)">outside</text><ellipse cx="560" cy="292" rx="110" ry="8" fill="light-dark(#e8d9b8,#2a2418)"/>
+ <rect x="70" y="212" width="190" height="14" rx="4" fill="light-dark(#a8794a,#6f5033)"/><rect x="88" y="226" width="10" height="56" fill="light-dark(#8d6239,#5c4129)"/><rect x="232" y="226" width="10" height="56" fill="light-dark(#8d6239,#5c4129)"/>
+ <path d="M96 210 l40 -4 l0 -22 l-40 4z" fill="var(--fruit)"/><path d="M136 206 l40 4 l0 -22 l-40 -4z" fill="#ff9d57"/>
+ ${WORKER(224,128)}${COACH(573,144)}
+ <path class="${on(1)?"flow":""}" d="M530 184 C 470 170, 330 160, 262 168" stroke="${ac(1)}" stroke-width="${on(1)?4:2.5}" fill="none" marker-end="url(#mk${o.id})"/>
+ <path class="${on(2)?"flow":""}" d="M258 196 C 330 206, 460 212, 538 214" stroke="${ac(2)}" stroke-width="${on(2)?4:2.5}" fill="none" marker-end="url(#mk${o.id})"/>
+ <path class="${on(3)?"flow":""}" d="M540 250 C 470 262, 330 262, 256 238" stroke="${ac(3)}" stroke-width="${on(3)?4:2.5}" fill="none" marker-end="url(#mk${o.id})"/>
+ <path class="${on(4)?"flow":""}" d="M196 196 C 186 206, 178 196, 172 192" stroke="${ac(4)}" stroke-width="${on(4)?4:2.5}" fill="none" marker-end="url(#mk${o.id})"/>
+ ${[[455,170,1],[455,213,2],[455,262,3],[172,176,4]].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="13" fill="${on(n)?ac(n):"var(--paper)"}" stroke="${on(n)?ac(n):"var(--mut)"}" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="${on(n)?"#fff":"var(--ink)"}">${n}</text>`).join("")}
+ ${bub(24,8,bw(o.w||""),o.w,"var(--worker)",200)}${o.c?bub(676-bw(o.c),8,bw(o.c),o.c,"var(--coach)",560):""}</svg>`}
+
+function drawDial(el,arrows){const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const cx=W/2,cy=H/2,R=Math.min(W,H)/2-24;
+ let h=`<svg role="img" aria-label="Arrows on a dial"><defs><marker id="dm${el.id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L9 5L1 9z" fill="context-stroke"/></marker></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>`;
+ arrows.forEach(a=>{const r=(a.len||1)*(R-10),ang=a.from*Math.PI/180,x=cx+r*Math.cos(ang),y=cy-r*Math.sin(ang),lx=cx+(r+14)*Math.cos(ang),ly=cy-(r+14)*Math.sin(ang);
+  h+=`<g class="spin" style="transform:rotate(${-a.turn}deg);transform-origin:${cx}px ${cy}px"><line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${a.col}" stroke-width="5" stroke-linecap="round" marker-end="url(#dm${el.id})"/><text x="${lx}" y="${ly+5}" text-anchor="middle" font-weight="800" font-size="14" fill="${a.col}" paint-order="stroke" stroke="var(--paper)" stroke-width="4">${a.lab}</text></g>`});
+ el.innerHTML=h+`<circle cx="${cx}" cy="${cy}" r="5" fill="var(--ink)"/></svg>`}
+
+function drawCurve(el){const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const L=S.loss,m={l:22,r:8,t:18,b:16};
+ if(L.length<2){el.innerHTML=`<svg><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mut)" font-weight="800" font-size="14">Read a few sentences to begin</text></svg>`;return}
+ const av=L.map((_,i)=>{const s=L.slice(Math.max(0,i-9),i+1);return s.reduce((a,b)=>a+b,0)/s.length});
+ const mx=Math.max(1.2,...av),sx=i=>m.l+i/(L.length-1)*(W-m.l-m.r),sy=v=>H-m.b-v/mx*(H-m.t-m.b);
+ el.innerHTML=`<svg role="img" aria-label="Red-pen size over training"><line x1="${m.l}" y1="${sy(0)}" x2="${W-m.r}" y2="${sy(0)}" stroke="var(--line)" stroke-width="2"/><line x1="${m.l}" y1="${sy(1)}" x2="${W-m.r}" y2="${sy(1)}" stroke="var(--line)"/><text x="${m.l-5}" y="${sy(0)+4}" text-anchor="end" font-size="12" fill="var(--mut)">0</text><text x="${m.l-5}" y="${sy(1)+4}" text-anchor="end" font-size="12" fill="var(--mut)">1</text><polyline points="${av.map((v,i)=>sx(i)+","+sy(v)).join(" ")}" fill="none" stroke="var(--red)" stroke-width="3"/><text x="${m.l}" y="12" font-size="12" font-weight="800" fill="var(--red)">surprise, average of the last 10</text></svg>`}
+
+const P2=`<div class="pg"><h2>Meet <span class="wk">the worker</span></h2><div class="ill"><svg viewBox="0 0 300 200" role="img" aria-label="The worker at his desk with the rulebook">
+ <rect x="0" y="0" width="300" height="200" rx="16" fill="light-dark(#e9e6f0,#2a2635)"/><rect x="40" y="140" width="220" height="14" rx="4" fill="#a8794a"/><rect x="60" y="154" width="10" height="46" fill="#8d6239"/><rect x="230" y="154" width="10" height="46" fill="#8d6239"/>
+ <path d="M70 138 l50 -5 l0 -26 l-50 5z" fill="var(--fruit)"/><path d="M120 133 l50 5 l0 -26 l-50 -5z" fill="#ff9d57"/><text x="120" y="128" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">RULEBOOK</text>
+ ${WORKER(210,60)}<g class="wiggle"><rect x="168" y="96" width="6" height="40" rx="3" fill="#f5c542" transform="rotate(30 171 116)"/></g>
+ <text x="40" y="40" font-family="Baloo 2" font-weight="800" font-size="22" fill="var(--mut)" class="twinkle">×  +  =</text></svg></div>
+ <p class="story">He sits in a closed room with a big <b>rulebook</b>. He doesn't know what any word means. His only job now: <b>guess the next word</b>, by following the rules: <i>multiply these numbers, add those, pass out a guess.</i></p>
+ </div>`;
+const P5=`<div class="pg"><h2>Snip, snip!</h2><div class="ill"><svg viewBox="0 0 320 90" role="img" aria-label="Scissors cutting a slip into pieces"><g><rect class="apart" style="--dy:-6px;--rt:-4deg" x="10" y="30" width="60" height="34" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><rect class="apart" style="--dy:6px;--rt:3deg" x="70" y="30" width="80" height="34" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><rect class="apart" style="--dy:-5px;--rt:-2deg" x="150" y="30" width="50" height="34" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><rect class="apart" style="--dy:7px;--rt:4deg" x="200" y="30" width="110" height="34" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
+ <text x="40" y="53" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="var(--ink)">I</text><text x="110" y="53" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="var(--ink)">ate</text><text x="175" y="53" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="var(--ink)">an</text><text x="255" y="53" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="var(--fruit)">orange</text></g>
+ <g class="snip"><circle cx="10" cy="16" r="8" fill="none" stroke="var(--red)" stroke-width="4"/><circle cx="10" cy="80" r="8" fill="none" stroke="var(--red)" stroke-width="4"/><path d="M16 22 L44 50 M16 74 L44 44" stroke="#8a8f99" stroke-width="5" stroke-linecap="round"/></g></svg></div>
+ <p class="story" style="font-size:16px">Before the room can read the storybook, every sentence is cut into pieces called <b>tokens</b>, and each piece gets a number, because the room only works with numbers.</p><p class="story" style="font-size:16px">Our room simply cuts at the spaces. Its 8 sentences give a <b>dictionary</b> of just 10 words: <i>we, ate, baked, wore, painted, orange, cake, slices, shirts, hats</i>.</p><p class="small" style="font-weight:800;margin-bottom:-4px">Try cutting other sentences:</p>
+ <div class="seg" id="tkSent"></div><div id="tkOut"></div><p class="small" id="tkNote"></p>
+ ${more(`Different ways to cut`,`<p>Every model needs a <b>dictionary</b> of pieces before it can read. The dictionary is built once, before training, by counting which chunks of letters appear most in a huge pile of text. After that it never changes.</p>
+<div class="seg" id="tkM"></div><div id="tkOut2"></div><p class="small" id="tkNote2"></p>
+<div class="mcard"><h4>Whole words</h4><p>Cut wherever there's a space.</p><p><b>Good:</b> simple, and each piece is a real word.</p><p><b>Not so good:</b> the dictionary must hold every word ever written. A new or misspelled word (“unpeelable”, “oragne”) isn't in it and becomes an “unknown” blob.</p></div>
+<div class="mcard"><h4>BPE: glue the most common pairs</h4><p>Start with single letters. Find the pair that shows up side by side most often (say “o”+“r”), glue it into one new piece, and repeat thousands of times until the dictionary is big enough. GPT models use this, through a tool called tiktoken.</p><p><b>Good:</b> any text at all can be written down, falling back to tiny pieces if needed. Common words stay whole; rare words become a few familiar chunks.</p><p><b>Not so good:</b> the chunks don't always follow meaning (“un · pe · eled”), which is one reason models are clumsy at spelling and counting letters. Languages with less training text get chopped into more, smaller pieces.</p></div>
+<div class="mcard"><h4>SentencePiece: treat spaces as letters</h4><p>Reads the raw text, spaces and all, marking each word start with ▁. It then learns pieces either by gluing pairs (like BPE) or by starting with a huge list and throwing away the least useful pieces. Used by models such as T5 and Gemma.</p><p><b>Good:</b> works the same for languages written without spaces, like Japanese or Chinese, and the cut can always be glued back exactly.</p><p><b>Not so good:</b> same odd chunks as BPE, and the dictionary size is a trade-off: bigger means fewer pieces per sentence but more numbers to learn.</p></div>
+<p class="small">The splits shown are typical examples; each real tokenizer cuts a little differently.</p>`)}</div>`;
+const P6=`<div class="pg"><h2>Who sits where?</h2><p class="story">The rulebook gives every word numbers about what it <b>means</b>, not where it <b>sits</b>. So these two sentences would look almost the same to the room:</p>
+ <div class="fade" style="display:grid;gap:4px;font:700 22px 'Baloo 2',sans-serif">${[["The","dog","chased","the","cat"],["The","cat","chased","the","dog"]].map(r=>`<div style="display:flex;gap:10px;flex-wrap:wrap">${r.map((w,i)=>`<span style="${w==="dog"||w==="cat"?"color:var(--fruit)":""}">${w}<sup style="color:var(--mut);font-size:13px;margin-left:1px">${i}</sup></span>`).join("")}</div>`).join("")}</div>
+ <p class="story">Same words, different <b>positions in the sentence</b>. So each word also gets its position number, counting from 0. In “The dog chased the cat”, <b>dog</b> sits at 1 and <b>cat</b> at 4.</p>
+ <p class="story" style="font-size:16px">The position number is <b>not</b> written into the rulebook. The room keeps it to one side and uses it later, when words compare notes. You'll see how in <b>Step 5</b>.</p>
+ ${more(`Where does the position go?`,`<h4>Why order matters</h4><ul><li><b>Words are lists of numbers.</b> A word's rulebook row describes what it means, not where it sits.</li><li><b>Same words, different meaning.</b> Without positions, “The dog chased the cat” and “The cat chased the dog” look almost identical to the room.</li></ul>
+<h4>Two ways to use the position</h4><div class="mcard"><h4>Add it</h4><p>Older models, like the original Transformer, GPT-2 and BERT, give every position its own list of numbers and <b>add</b> it to the word's numbers right at the start. The word and its position are mixed together before anything else happens.</p></div><div class="mcard"><h4>Turn by it</h4><p>Many newer models, like Llama, Mistral and Gemma, leave the word's numbers alone. Later, when words compare notes, they <b>turn</b> each word's query and key by an amount set by its position in the sentence. This is called <b>RoPE</b>, and it's what our room does.</p></div>
+<p>Turning has a neat benefit: when two words compare, only <b>how many positions apart</b> they are matters, not where in the text they are. Steps 4 and 5 show exactly how.</p>`)}</div>`;
+const vec=v=>`[${v.map(fmt).join(", ")}]`;
+const KC=w=>w==="orange"?"var(--orange)":GROUP[w]==="food"?"var(--fruit)":GROUP[w]==="color"?"var(--color)":"var(--worker)";
+const NOUNS=["cake","slices","shirts","hats"];
+
+/* ---------- state ---------- */
+const S={P:null,r:null,sent:null,nudged:false,before:null,deltas:null,trail:{},trailU:{},loss:[],seen:0,bias:false,sent0:0,tkz:"b",pick:"ate",exV:"ate",exL:3,pa:1,po:3};
+function reset(seed){S.P=init(seed);S.r=rng(seed+1);S.trail={};S.trailU={};VOCAB.forEach(w=>{S.trail[w]=[S.P.E[w].slice()];S.trailU[w]=[S.P.U[w].slice()]});S.loss=[];S.seen=0;S.a0=forward(S.P,["we","ate","orange","cake"]).pos[2].a;S.sent=["we","ate","orange","cake"];S.nudged=false;S.before=null;S.deltas=null}
+function pushTrail(){VOCAB.forEach(w=>{for(const[T,src]of[[S.trail,S.P.E],[S.trailU,S.P.U]]){const t=T[w];t.push(src[w].slice());if(t.length>300)t.shift()}})}
+function trainOne(sent){const L=forward(S.P,sent).loss;const d=step(S.P,sent);S.loss.push(L);S.seen++;pushTrail();return d}
+function trainBatch(n){const list=S.bias?[...Array(n)].map(()=>pickSentence(S.r,true)):(()=>{const a=CORPUS.map(t=>t.slice());for(let i=a.length-1;i>0;i--){const j=Math.floor(S.r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();n=list.length;let L=0;list.forEach(t=>L+=forward(S.P,t).loss);batchStep(S.P,list);S.loss.push(L/n);S.seen+=n;pushTrail()}
+function groupMass(P,s){const p=forward(P,s.slice(0,3)).pos[2].p,g=GROUP[s[1]];return VOCAB.reduce((a,w,i)=>a+(NOUNS.includes(w)&&GROUP[w]===g?p[i]:0),0)}
+function exam(){let ok=0,L=0;CORPUS.forEach(s=>{L+=forward(S.P,s).loss;if(groupMass(S.P,s)>.5)ok++});return{ok,L:L/CORPUS.length}}
+const preP=()=>S.nudged?S.before:S.P;
+function nudge(){if(S.nudged)return;S.before=clone(S.P);S.deltas=trainOne(S.sent);S.nudged=true}
+function newSentence(){S.sent=pickSentence(S.r,S.bias);S.nudged=false;S.before=null;S.deltas=null}
+
+/* ---------- flattened map (3 numbers squashed onto 2 by PCA) ---------- */
+function basis(vs){const n=vs.length,d=vs[0].length,mu=Array(d).fill(0);vs.forEach(p=>p.forEach((v,i)=>mu[i]+=v/n));const X=vs.map(p=>p.map((v,i)=>v-mu[i]));
+ const C=Array.from({length:d},(_,i)=>Array.from({length:d},(_,j)=>X.reduce((s,r)=>s+r[i]*r[j],0)));
+ const pw=ex=>{let v=Array.from({length:d},(_,i)=>1/(i+1));for(let it=0;it<120;it++){let w=C.map(r=>r.reduce((s,c,j)=>s+c*v[j],0));if(ex){const pr=w.reduce((s,x,i)=>s+x*ex[i],0);w=w.map((x,i)=>x-pr*ex[i])}const nm=Math.hypot(...w)||1;v=w.map(x=>x/nm)}return v};
+ const a=pw(),b=pw(a);return{mu,a,b}}
+function drawMap(el,o){const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const PP=o.P||S.P,src=o.cards?PP.U:PP.E,T=o.cards?S.trailU:S.trail,ws=o.words||VOCAB;
+ const B=basis(ws.map(w=>src[w]));const ref=o.cards?"cake":"ate",ref2=o.cards?"shirts":"wore";
+ const pj0=v=>{const c=v.map((x,i)=>x-B.mu[i]);return[c.reduce((s,x,i)=>s+x*B.a[i],0),c.reduce((s,x,i)=>s+x*B.b[i],0)]};
+ const sx0=pj0(src[ref])[0]<0?-1:1,sy0=pj0(src[ref2])[1]<0?-1:1,pj=v=>{const p=pj0(v);return[p[0]*sx0,p[1]*sy0]};
+ const all=[];ws.forEach(w=>{all.push(pj(src[w]));if(o.trails)T[w].forEach(v=>all.push(pj(v)));if(o.prev)all.push(pj((o.cards?o.prev.U:o.prev.E)[w]))});
+ let x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0])),y0=Math.min(...all.map(p=>p[1])),y1=Math.max(...all.map(p=>p[1]));const padx=(x1-x0)*.12+.2,pady=(y1-y0)*.15+.2;x0-=padx;x1+=padx;y0-=pady;y1+=pady;
+ const m=16,sx=x=>m+(x-x0)/(x1-x0)*(W-2*m),sy=y=>H-m-(y-y0)/(y1-y0)*(H-2*m);
+ let h=`<svg role="img" aria-label="${o.cards?"Dictionary cards":"Word spots"}, flattened from 3 numbers to 2"><rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="light-dark(#fff7ea,#262130)"/>`;
+ if(o.trails)ws.forEach(w=>{const t=T[w];if(t.length>1)h+=`<polyline points="${t.map(v=>{const p=pj(v);return sx(p[0])+","+sy(p[1])}).join(" ")}" fill="none" stroke="${KC(w)}" stroke-opacity=".3" stroke-width="2"/>`});
+ if(o.prev)ws.forEach(w=>{const a=pj((o.cards?o.prev.U:o.prev.E)[w]),b=pj(src[w]);if(Math.hypot(a[0]-b[0],a[1]-b[1])>1e-3)h+=`<line x1="${sx(a[0])}" y1="${sy(a[1])}" x2="${sx(b[0])}" y2="${sy(b[1])}" stroke="${KC(w)}" stroke-width="3" stroke-dasharray="3 3"/><circle cx="${sx(a[0])}" cy="${sy(a[1])}" r="5" fill="none" stroke="${KC(w)}" stroke-width="2"/>`});
+ const placed=[];ws.forEach(w=>{const p=pj(src[w]),cx=sx(p[0]),cy=sy(p[1]),dim=o.focus&&!o.focus.includes(w);
+  h+=w==="orange"&&!o.cards?`<g opacity="${dim?.35:1}"><circle cx="${cx}" cy="${cy}" r="10" fill="var(--orange)" stroke="#c25e00" stroke-width="2"/><path d="M${cx} ${cy-10} q6 -9 12 -6 q-5 7 -12 6z" fill="var(--leaf)"/></g>`:`<circle cx="${cx}" cy="${cy}" r="7" fill="${KC(w)}" opacity="${dim?.35:1}" stroke="var(--paper)" stroke-width="2"/>`;
+  let ly=cy-13;for(const q of placed)if(Math.abs(q[0]-cx)<48&&Math.abs(q[1]-ly)<15)ly=q[1]+16;placed.push([cx,ly]);
+  h+=`<text x="${Math.min(W-30,Math.max(30,cx))}" y="${ly}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)" opacity="${dim?.4:1}" paint-order="stroke" stroke="var(--paper)" stroke-width="4">${w}</text>`});
+ el.innerHTML=h+`<text x="${W-10}" y="${H-8}" text-anchor="end" font-size="11" fill="var(--mut)">3 numbers flattened to 2</text></svg>`}
+
+/* ---------- pages ---------- */
+const words=t=>t.map((w,i)=>`<span class="wd" style="color:${KC(w)}">${w}<sup>${i}</sup></span>`).join(" ");
+const slipFan=list=>`<div class="ill" style="max-width:360px;align-self:center"><svg viewBox="0 0 360 ${list.length*34+16}" role="img" aria-label="A stack of next-word slips">${list.map(([a,b],i)=>`<g class="fan" style="--fy:${i*34}px;--fd:${.2+i*.25}s"><rect x="${14+i*6}" y="6" width="320" height="30" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><text x="${28+i*6}" y="27" font-family="Baloo 2" font-weight="800" font-size="17" fill="var(--ink)">${a} <tspan fill="var(--mut)">→</tspan> <tspan fill="var(--fruit)">${b}</tspan></text></g>`).join("")}</svg></div>`;
+const PAGES=[
+/*0 cover*/ {cls:"cov",t:"Cover",h:`<div class="spine"></div><div class="frame"></div><div class="pg">
+ <h1>Peeking Inside the Room</h1><div class="sub">A hands-on picture book about<br><b>mechanistic interpretability</b> and <b>weight-space programming</b></div><div class="x-covtags"><span>🔍 Read a model's mind</span><span>✏️ Write its numbers by hand</span></div>
+ <div class="ill" style="max-width:420px"><svg viewBox="0 0 400 270" role="img" aria-label="A magnifying glass looking at an orange full of numbers">
+ <g fill="#fff">${[[40,30],[350,40],[300,14],[90,110],[370,150],[20,180]].map(([x,y])=>`<circle class="twinkle" cx="${x}" cy="${y}" r="3"/>`).join("")}</g>
+ <g class="bob">${ORANGE(170,150,62)}</g>
+ <g font-family="Nunito" font-weight="800" font-size="13" fill="#fff" opacity=".9"><text x="110" y="60">0.61</text><text x="40" y="150">−1.24</text><text x="60" y="235">2.32</text><text x="200" y="250">0.08</text></g>
+ <g class="flutter"><circle cx="255" cy="118" r="56" fill="rgba(255,255,255,.22)" stroke="#fff" stroke-width="10"/><path d="M295 158 l52 52" stroke="#fff" stroke-width="16" stroke-linecap="round"/><text x="255" y="126" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#fff">ate?</text></g>
+ </svg></div><div class="by">Every experiment runs on a real tiny language model, right in this book.</div></div><div class="peel"></div><div class="hint">Drag the corner to open →</div>`},
+
+/*1*/ {t:"What this book is about",h:`<div class="pg"><h2>What this book is about</h2>
+ <p class="story" style="font-size:16px">A tiny room learned to finish <b>“we ate orange ___”</b>, but nobody wrote its rules. Here we <b>read</b> its mind (<b>mechanistic interpretability</b>) and <b>write</b> its numbers by hand (<b>weight-space programming</b>).</p>
+ <ol class="x-toc">
+  <li><b>1</b><span><b>The black box.</b> Can you read its numbers?</span></li>
+  <li><b>2</b><span><b>Who listens to whom.</b> Attention, and how it fools you.</span></li>
+  <li><b>3</b><span><b>Finding an idea.</b> A “food arrow” in the numbers.</span></li>
+  <li><b>4</b><span><b>Switch it off.</b> Hide a word, see what breaks.</span></li>
+  <li><b>5</b><span><b>Swap a thought.</b> Paste “ate” into a sentence.</span></li>
+  <li><b>6</b><span><b>Turn up one idea.</b> Push it toward food.</span></li>
+  <li><b>7</b><span><b>Squeezed ideas.</b> More ideas than numbers.</span></li>
+  <li><b>8</b><span><b>Programming by hand.</b> Write the numbers yourself.</span></li>
+  <li><b>9</b><span><b>Detective games.</b> Spot the tampered room.</span></li>
+  <li><b>10</b><span><b>When an AI reads an AI.</b> Where another AI went wrong.</span></li>
+ </ol>
+ ${more(`Why a tiny room?`,`<p>Real language models have billions of numbers, and nobody knows for sure what most of them do. Our room has under 100, and we know exactly how it was built and trained.</p><p>So every experiment in this book can show two things side by side: what the microscope <b>says</b>, and what is <b>really</b> going on. Real scientists almost never get to check their answers like that.</p><p>The field is called <b>mechanistic interpretability</b>: working out the actual mechanism inside a model, not just what it says.</p><p>The room comes from the book <b>What Comes After Orange</b>. If you haven't read it, you can still follow along. You'll just need to take the room's recipe on trust.</p>`)}</div>`},
+
+/*2*/ {t:"Meet the room again",h:`<div class="pg"><h2>Meet the room again</h2>
+ <p class="story" style="font-size:16px">The room read these 8 sentences until it learned the pattern: <b style="color:var(--fruit)">eating words</b> lead to food, <b style="color:var(--color)">wearing words</b> lead to clothes.</p>
+ <div class="x-res" style="font-size:15px;line-height:1.6"><div>we <b style="color:var(--fruit)">ate</b> / <b style="color:var(--fruit)">baked</b> orange <b style="color:var(--fruit)">cake</b> / <b style="color:var(--fruit)">slices</b></div><div>we <b style="color:var(--color)">wore</b> / <b style="color:var(--color)">painted</b> orange <b style="color:var(--color)">shirts</b> / <b style="color:var(--color)">hats</b></div></div>
+ <div class="x-q">Try it: pick a verb and see what the room guesses.</div>
+ <div class="chips" id="mrVerb"></div>
+ <div class="x-res" id="mrRes"></div>
+ <p class="story" style="font-size:16px">It gets all 8 right. But a right answer doesn't tell us <b>how</b> it got there. For that we need a microscope.</p>
+ ${more(`How the room works, in one breath`,`<p>Each word is a list of 3 numbers. Every word makes a <b>query</b>, a <b>key</b> and a <b>value</b> from its numbers. Orange compares its query with every earlier word's key, decides how much to listen to each (its <b>attention</b>), blends their values into its own numbers, and scores every word in the dictionary to guess what comes next.</p><p>The room has <b>97 numbers</b> in all: 3 per word for its rulebook row, 3 per word for its dictionary card, 1 bias per word, and three 3×3 rule tables. That's the whole model.</p>`)}</div>`},
+
+/*3*/ {t:"The black box",h:`<div class="pg"><div class="x-kick">Chapter 1</div><h2>The black box</h2>
+ <p class="story" style="font-size:16px">Here is every word's <b>rulebook row</b>: the 3 numbers the room uses for it. <span style="color:var(--lens);font-weight:800">Teal</span> means positive, <span style="color:var(--cloth2);font-weight:800">orange</span> negative; stronger colour, bigger number.</p>
+ <div id="bbTab"></div>
+ <div class="x-q">Which word's numbers look most like ate's?</div>
+ <div class="chips" id="bbQ"></div>
+ <div class="x-ver" id="bbV">Look closely, then tap a word.</div>
+ ${more(`What the numbers give away`,`<h4>Twins</h4><p><b>Ate</b> and <b>baked</b> have almost the same numbers, and so do <b>wore</b> and <b>painted</b>. They do the same job in every sentence, so nudging pushed them to the same place.</p><h4>Tiny rows</h4><p><b>Cake, slices, shirts, hats</b> have tiny numbers. They always come last, so nothing is ever guessed <i>from</i> them and their rows were never pushed anywhere. Only the small pull toward zero acted on them.</p><h4>What you <i>can't</i> see</h4><p>Nothing here says “food”. The numbers are just numbers. To find out what they mean we'll have to <b>do things</b> to the room and watch what happens, which is the rest of this book.</p><h4>In real models</h4><p>A real model has billions of numbers like these. Reading them one by one is hopeless, which is why scientists build tools instead: the ones in the chapters ahead.</p>`)}</div>`},
+
+/*4*/ {t:"Who listens to whom",h:`<div class="pg"><div class="x-kick">Chapter 2</div><h2>Who listens to whom</h2>
+ <p class="story" style="font-size:16px">Each row shows how one word shares its attention among the words so far. Darker means more. The row we care about is <b style="color:var(--orange)">orange</b>'s: it's the one that guesses the last word.</p>
+ <div class="chips" id="atVerb"></div>
+ <div id="atGrid"></div>
+ <div class="x-ver" id="atV"></div>
+ ${more(`Attention can fool you`,`<h4>Big attention isn't proof</h4><p>In “we ate orange”, orange gives <b>61%</b> of its attention to ate. It's tempting to say “so ate is what matters”. Maybe! But attention only tells us where orange <b>looks</b>, not whether what it sees <b>changes the answer</b>.</p><h4>Small attention isn't proof either</h4><p>In “we wore orange”, orange gives wore only <b>21%</b> and mostly listens to itself. Does it ignore wore? Chapter 4 tests it, and the answer is a surprise.</p><h4>The last row</h4><p>The last word's row (cake or hats) is spread almost evenly. That doesn't matter: nothing is ever guessed after the last word, so that row was never trained.</p><h4>In real models</h4><p>Attention pictures were one of the first tools people used to peek inside transformers. They're useful for ideas, but researchers learned to <b>test</b> those ideas with experiments, like the ones in the next chapters.</p>`)}</div>`},
+
+/*5*/ {t:"Finding an idea",h:`<div class="pg"><div class="x-kick">Chapter 3</div><h2>Finding an idea</h2>
+ <p class="story" style="font-size:16px">Take ate's numbers and subtract wore's. The difference is an arrow pointing from “wearing” toward “eating”. Call it the <b style="color:var(--fruit)">food arrow</b>. Now measure how far each word points along it.</p>
+ <div id="prLine"></div>
+ <div class="x-q">What is orange thinking, just before it guesses?</div>
+ <div class="chips" id="prVerb"></div>
+ <div class="x-ver" id="prV"></div>
+ ${more(`Probes: measuring an idea`,`<h4>What we did</h4><p>We picked a direction (the food arrow) and measured each word's numbers along it, a bit like holding a ruler against them. This is called a <b>probe</b>.</p><h4>What it shows</h4><ul><li>The eating verbs sit far along the arrow (about 2.2). The wearing verbs sit a little behind zero.</li><li>Orange on its own sits near zero: it could go either way.</li><li>After listening, orange's numbers <b>move</b>: far along the arrow after ate or baked, behind zero after wore or painted. That's orange's “thought” changing.</li></ul><h4>A warning</h4><p>We <b>chose</b> the arrow. A probe can find a direction that lines up with an idea even if the room never uses it. To check that the arrow really matters, we have to push along it and see if the answers change. That's Chapter 6.</p><h4>In real models</h4><p>Researchers train probes to find directions for ideas such as “this sentence is true” or “this is French”. In 2024, Anthropic found millions of such directions, called <b>features</b>, inside one of its Claude models.</p>`)}</div>`},
+
+/*6*/ {t:"Switch it off",h:`<div class="pg"><div class="x-kick">Chapter 4</div><h2>Switch it off</h2>
+ <p class="story" style="font-size:16px">Scientists often learn what a part does by switching it off. Tap a word to <b>hide it from orange</b>, so orange can't listen to it.</p>
+ <div class="x-q">Which word does orange really need?</div>
+ <div class="chips" id="koVerb"></div>
+ <div class="x-lab" style="text-align:center">How much orange listens to each word</div>
+ <div class="x-sent" id="koSent"></div>
+ <div class="x-res" id="koRes"></div>
+ <div class="x-ver" id="koV"></div>
+ <div class="x-score"><div><span>Pattern test (all 8 sentences)</span><b id="koT">8/8</b></div><div><span>Hidden from orange</span><b id="koH" style="font-size:16px">nothing</b></div></div>
+ ${more(`What switching off tells us`,`<h4>The surprise</h4><p>Hide <b>ate</b> and the room breaks: it says clothes. Hide <b>wore</b> and nothing changes: it still says clothes. So the room's real rule isn't “food verb → food, clothes verb → clothes”. It's:</p><p style="font:800 18px 'Baloo 2',sans-serif;color:var(--lens)">Say clothes, unless an eating word pulls you toward food.</p><p>Clothes is the room's <b>default</b>. That explains Chapter 2: orange barely listens to wore because it doesn't need to. Nobody designed this. Nudging found it, because it works just as well on these 8 sentences.</p><h4>Also</h4><ul><li><b>“We” is useless here.</b> Hiding it changes almost nothing.</li><li><b>Orange can manage without listening to itself.</b> Its own numbers are still added back after listening.</li></ul><h4>In real models</h4><p>This is called <b>ablation</b>, or a knockout. Researchers switch off one part at a time and see which answers break. One catch: real models often have <b>backups</b>, so “nothing broke” doesn't always mean “this part does nothing”.</p>`)}</div>`},
+
+/*7*/ {t:"Swap a thought",h:`<div class="pg"><div class="x-kick">Chapter 5</div><h2>Swap a thought</h2>
+ <p class="story" style="font-size:16px">Run <b>“we wore orange”</b>, but secretly paste in pieces from <b>ate</b>. The verb hands orange two things: its <b>key</b> (how it gets noticed) and its <b>value</b> (what it passes along). Which one carries the food?</p>
+ <div class="chips" id="paDir"></div>
+ <div class="chips" id="paTog"></div>
+ <div class="x-res" id="paRes"></div>
+ <div class="x-ver" id="paV"></div>
+ ${more(`Patching: following the information`,`<h4>What we found</h4><ul><li><b>Value only:</b> ate's food-ness arrives, but orange is still barely listening to the verb (21%), so only a little gets through.</li><li><b>Key only:</b> orange now listens hard to the verb (61%), but the verb still passes wore's value, so nothing changes.</li><li><b>Both:</b> orange listens hard <i>and</i> receives food-ness. The answer flips.</li></ul><p>So it takes two parts working together: the <b>key</b> grabs orange's attention, and the <b>value</b> delivers the message. A chain of parts like that is called a <b>circuit</b>.</p><h4>In real models</h4><p>This is called <b>activation patching</b>. Researchers run a model on two inputs, copy a piece of its working-out from one run into the other, and see whether the answer follows. It's one of the main ways to trace which parts carry which information.</p>`)}</div>`},
+
+/*8*/ {t:"Turn up one idea",h:`<div class="pg"><div class="x-kick">Chapter 6</div><h2>Turn up one idea</h2>
+ <p class="story" style="font-size:16px">Chapter 3 found the food arrow. Does it really mean food? Let's add some of it to orange's numbers, just before it guesses.</p>
+ <div class="x-q">Can we make the room think only about food?</div>
+ <div class="x-lab">Push on orange's numbers: <b id="stVal">none</b></div>
+ <input class="x-rng" type="range" id="stR" min="-1" max="1" step="0.05" value="0" aria-label="Push toward clothes or food">
+ <div class="x-ends"><span style="color:var(--color)">◀ more clothes</span><span style="color:var(--fruit)">more food ▶</span></div>
+ <div class="x-res" id="stRes"></div>
+ <div class="x-ver" id="stV"></div>
+ <div class="x-score"><div><span>Pattern test (all 8 sentences)</span><b id="stT">8/8</b></div><div><span>Room's own numbers changed</span><b style="font-size:16px">none</b></div></div>
+ ${more(`Steering, not training`,`<p>Nothing in the room was retrained. We only <b>added an arrow</b> to orange's numbers while it was thinking. A small push helps the right answer; a big push overrides the sentence. This is called <b>steering</b>, and it's the test Chapter 3 asked for: pushing along the arrow changes the answer, so the arrow really does mean food.</p><h4>Try this too: change one real number</h4><p>No arrow this time: turn up just <b>one</b> of the room's own numbers, the “hats” card's bias.</p><input class="x-rng" type="range" id="hbR" min="0" max="6" step="0.25" value="0" aria-label="Hats bias boost" style="accent-color:var(--color)"><p class="small" id="hbV"></p><h4>The real-world version: Golden Gate Claude</h4><p>In 2024, Anthropic found a feature inside its Claude 3 Sonnet model that lit up for the Golden Gate Bridge. When they turned it way up, the model brought the bridge into almost every answer; asked how to spend $10, it suggested paying the bridge toll. It was online as a demo for one day.</p><p><a href="https://www.anthropic.com/research/golden-gate-claude" target="_blank" rel="noopener" style="font-weight:800;color:var(--lens)">Read about Golden Gate Claude ↗</a></p>`)}</div>`},
+
+/*9*/ {t:"Squeezed ideas",h:`<div class="pg"><div class="x-kick">Chapter 7</div><h2>Squeezed ideas</h2>
+ <p class="story" style="font-size:16px">Our room gets 3 numbers per word. Real models have thousands, but they need to hold <b>millions</b> of ideas. How can more ideas fit than there are numbers?</p>
+ <div class="x-q">How many idea-arrows can share just 2 numbers?</div>
+ <div class="x-lab">Ideas: <b id="sqN">3</b></div>
+ <input class="x-rng" type="range" id="sqR" min="2" max="10" step="1" value="3" aria-label="Number of ideas">
+ <div class="box" id="sqC" style="--h:190px"></div>
+ <div class="x-ver" id="sqV"></div>
+ ${more(`Superposition`,`<h4>What the picture shows</h4><p>Each arrow is an idea. With 2 numbers, only 2 arrows can be at right angles, fully separate. Squeeze in more and neighbours start to <b>overlap</b>: turning up one idea nudges its neighbours a little too.</p><p>The overlap is fine as long as ideas rarely show up <b>together</b>. A sentence about the Golden Gate Bridge is rarely also about cake recipes, so those two ideas can share space without much harm.</p><h4>Our room</h4><p>Our room had it easy: it needed only a handful of directions (eating verbs, wearing verbs, food nouns, clothes nouns, orange, we), so 3 numbers were enough.</p><h4>In real models</h4><p>Packing many ideas into fewer numbers is called <b>superposition</b>. It's why a single number inside a real model usually means a jumble of things. Researchers untangle it with tools called <b>sparse autoencoders</b>, which split the jumble back into separate features; that's how the millions of Claude features were found.</p>`)}</div>`},
+
+/*10*/ {t:"Programming by hand",h:`<div class="pg"><div class="x-kick">Chapter 8</div><h2>Programming by hand</h2>
+ <p class="story" style="font-size:16px">Training found numbers nobody can easily read. Can <b>you</b> write numbers that work, on purpose? Here's a room built by hand, where every number has a meaning: <b>[food, is-a-verb, is-orange]</b>.</p>
+ <div class="x-lab">How hard orange looks for the verb: <b id="hdSv">0</b></div>
+ <input class="x-rng" type="range" id="hdS" min="0" max="6" step="0.5" value="0" aria-label="How hard orange looks for the verb">
+ <div class="x-lab">How much food-ness the verb passes along: <b id="hdGv">0</b></div>
+ <input class="x-rng" type="range" id="hdG" min="0" max="2" step="0.25" value="0" aria-label="How much food-ness the verb passes">
+ <div class="x-res" id="hdRes"></div>
+ <div class="x-ver" id="hdV"></div>
+ ${more(`Weight-space programming`,`<h4>How the hand-built room works</h4><ul><li><b>Rulebook rows:</b> ate and baked are [1, 1, 0] (food, verb). Wore and painted are [−1, 1, 0]. Orange is [0, 0, 1].</li><li><b>Query and key:</b> orange's query asks “are you a verb?”, and every verb's key answers yes. Your first slider sets how loudly orange asks.</li><li><b>Value:</b> each verb passes along its food number. Your second slider sets how strongly.</li><li><b>Cards:</b> food nouns score high when orange's food number is positive, clothes nouns when it's negative.</li></ul><p>To keep it simple, this room skips the position-turning step.</p><h4>Hand-built vs trained</h4><p>Your room uses a clean, readable rule: look for the verb, copy its food-ness. The trained room found a messier one: “clothes unless an eating word pulls you to food”. Both pass the test. Training doesn't care whether its answer is easy for us to read.</p><h4>In real research</h4><p>Writing weights by hand is sometimes called <b>weight-space programming</b>. Researchers have built tools that compile simple programs straight into transformer weights (DeepMind's <b>Tracr</b>, 2023), so they can test whether interpretability tools find the circuit they <i>know</i> is there.</p>`)}</div>`},
+
+/*11*/ {t:"Detective games",h:`<div class="pg"><div class="x-kick">Chapter 9</div><h2>Detective games</h2>
+ <p class="story" style="font-size:16px">Two rooms, X and Y. One is different. Run tests, then name the suspect.</p>
+ <div class="chips" id="dtCase"></div>
+ <p class="story" style="font-size:15.5px" id="dtBrief"></p>
+ <div class="chips" id="dtTests"></div>
+ <div class="x-res" id="dtOut"></div>
+ <div class="chips" id="dtPick"></div>
+ <div class="x-ver" id="dtV"></div>
+ ${more(`Why detectives matter`,`<h4>Case 1: the edited room</h4><p>Someone set one number, the “hats” card's bias, to 6. The pattern test catches it right away, and the bias list shows one number far bigger than the rest. Hand edits often leave tidy, out-of-place numbers like that.</p><h4>Case 2: the lopsided reader</h4><p>Room Y read a storybook where 80% of sentences were about food. Both rooms pass the pattern test! The clue is quieter: after “we”, room Y expects an eating verb almost every time, because that's what it mostly read. <b>Passing a test doesn't mean two models are the same.</b></p><h4>In real research</h4><p>Researchers run “auditing games”: one team secretly gives a model a hidden goal or quirk, and another team tries to find it using interpretability tools. It's practice for a real worry: making sure a model hasn't learned something we didn't intend.</p>`)}</div>`},
+
+/*12*/ {t:"When an AI reads an AI",h:`<div class="pg"><div class="x-kick">Chapter 10</div><h2>When an AI reads an AI</h2>
+ <p class="story" style="font-size:16px">We gave a fresh AI only the room's <b>numbers</b>: six unlabelled tables, no words, no sentences. Then we gave it hints, one at a time. Here's what it said, next to the truth.</p>
+ <div class="chips" id="aiStep"></div>
+ <div class="x-res" id="aiOut"></div>
+ <div class="x-ver" id="aiV"></div>
+ ${more(`What this teaches`,`<h4>Impressive</h4><p>From bare numbers plus the word list, it worked out the whole storybook pattern, spotted the twin verbs, and noticed that the nouns' rows were never trained because nothing ever comes after them.</p><h4>Wrong, confidently</h4><p>It concluded the room <b>fails</b> the food-or-clothes rule, or at best gets it right two times in three. The real room passes 8/8. It didn't know exactly how the room uses its tables (which is the query, which the key, and the position-turning), so its simulation guessed the recipe wrong, and the wrong recipe failed.</p><h4>The lesson</h4><p>Reading numbers without knowing exactly how they're used can lead you astray, even if you're very clever. That's why the experiments in this book <b>do things</b> to the room and watch: switch off, swap, push. Testing beats guessing.</p><h4>In real research</h4><p>Researchers are now using AI models to help interpret other models, for example to label millions of features automatically. It's powerful, and it needs the same checking.</p>`)}</div>`},
+
+/*13*/ {t:"The scientist's toolbox",h:`<div class="pg"><h2>The scientist's toolbox</h2>
+ <p class="story" style="font-size:16px">Every tool we used on our room has a real-world twin.</p>
+ <table class="x-tool"><tr><th>Our chapter</th><th>Real name</th><th>Question it answers</th></tr>
+ <tr><td>2 · Who listens</td><td>Attention patterns</td><td>Where does it look?</td></tr>
+ <tr><td>3 · Finding an idea</td><td>Probes, features</td><td>Is an idea stored here?</td></tr>
+ <tr><td>4 · Switch it off</td><td>Ablation</td><td>Is this part needed?</td></tr>
+ <tr><td>5 · Swap a thought</td><td>Activation patching</td><td>Which part carries the message?</td></tr>
+ <tr><td>6 · Turn up an idea</td><td>Steering</td><td>Does this idea change the answer?</td></tr>
+ <tr><td>7 · Squeezed ideas</td><td>Superposition, sparse autoencoders</td><td>How are ideas packed?</td></tr>
+ <tr><td>8 · By hand</td><td>Compiled models</td><td>Do our tools find what we put there?</td></tr>
+ <tr><td>9 · Detectives</td><td>Auditing</td><td>Did it learn something unintended?</td></tr></table>
+ ${more(`Where to read more`,`<ul><li><a href="https://www.anthropic.com/research/tracing-thoughts-language-model" target="_blank" rel="noopener" style="font-weight:800;color:var(--lens)">Tracing the thoughts of a large language model ↗</a> (Anthropic, 2025): an “AI microscope” that traces circuits, including how a model plans a rhyme before writing the line.</li><li><a href="https://www.anthropic.com/research/golden-gate-claude" target="_blank" rel="noopener" style="font-weight:800;color:var(--lens)">Golden Gate Claude ↗</a> (Anthropic, 2024): steering a feature in a real model.</li></ul>`)}</div>`},
+
+/*14*/ {t:"Why look inside?",h:`<div class="pg"><h2>Why look inside?</h2>
+ <p class="story">Our room found a rule nobody expected: <b>“clothes, unless an eating word pulls you to food”</b>. It passed every test, and we'd never have known its real rule without looking.</p>
+ <p class="story">Real models are the same, only billions of times bigger. They're used for homework, medicine and code, and we'd like to know they're doing what we <b>intended</b>, not just passing the tests we thought of.</p>
+ <p class="story">That's the job of mechanistic interpretability: building microscopes for minds made of numbers. It's a young science, and much of it is still a mystery. Maybe you'll help solve it.</p></div>`},
+
+/*15 back cover*/ {cls:"bcov",t:"Back cover",h:`<div class="pg"><div class="ill" style="max-width:170px"><svg viewBox="0 0 120 110" role="img" aria-label="An orange">${ORANGE(60,62,40,"bob")}</svg></div><p style="font:800 24px 'Baloo 2',sans-serif">Nobody wrote its rules. So how do we find out what it's thinking? And could we write them ourselves?</p><p><b>Mechanistic interpretability</b> is the science of reading a model's mind. <b>Weight-space programming</b> is writing its numbers by hand. This book lets you try both, on a tiny real language model.</p></div>`}
+];
+const N=PAGES.length;
+const pageIdx=t=>{const i=PAGES.findIndex(p=>p.t===t);return i>=0?i:0};
+const IDX={step1:pageIdx("Step 1 · A sentence arrives"),step3:pageIdx("Step 3 · Query, key, value"),step4:pageIdx("Step 4 · Numbers as arrows"),step10:pageIdx("Step 11 · How surprised?"),practice:pageIdx("Practice, practice"),exam:pageIdx("The big exam"),appendix:pageIdx("Appendix · The Toy Shop Price Machine")};
+
+
+/* ---------- Peeking Inside: trained rooms + experiments ---------- */
+const RA={"E":{"we":[-0.3217,-0.3921,0.3596],"ate":[-1.2392,2.3241,-0.0713],"baked":[-1.2508,2.4853,-0.0186],"wore":[-0.7781,-0.0458,-1.3629],"painted":[-0.8639,-0.0544,-1.2822],"orange":[1.2983,0.1051,-0.13],"cake":[0.1277,0.1482,0.0646],"slices":[-0.1196,-0.1376,0.0879],"shirts":[0.0476,-0.1696,0.008],"hats":[-0.1627,-0.1353,-0.1777]},"U":{"we":[-0.0376,0.2418,-0.2006],"ate":[-0.8922,-1.0411,1.0552],"baked":[-0.7811,-0.8945,0.9248],"wore":[-0.724,-0.8067,0.8518],"painted":[-0.816,-0.9335,0.9716],"orange":[-2.5555,1.7247,-1.4934],"cake":[0.6468,2.0164,0.0271],"slices":[0.6099,2.1849,0.0017],"shirts":[2.0005,-0.9393,-0.9265],"hats":[2.6484,-0.9311,-1.0875]},"b":{"we":-1.9677,"ate":0.7529,"baked":0.746,"wore":0.5195,"painted":0.5592,"orange":-0.7138,"cake":0.1931,"slices":0.231,"shirts":-0.2722,"hats":-0.048},"WQ":[[1.0203,-0.0013,0.0002],[0.2937,0.9864,-0.0342],[0.0036,0.0008,1.0183]],"WK":[[0.8091,0.1998,0.0192],[-0.0916,1.1741,-0.0018],[0.0278,-0.0316,1.0168]],"WV":[[1.1199,-0.2064,0.0216],[-0.1455,1.1158,0.0514],[-0.0002,0.0716,1.0453]]},RC={"E":{"we":[-0.4407,-0.5188,0.2657],"ate":[-0.7907,2.5769,0.0973],"baked":[-0.8289,2.4868,0.1294],"wore":[-0.7469,0.2435,-1.1008],"painted":[-0.9693,0.2738,-1.0559],"orange":[1.333,-0.3144,-0.0656],"cake":[0.1277,0.1482,0.0646],"slices":[-0.1196,-0.1376,0.0879],"shirts":[0.0476,-0.1696,0.008],"hats":[-0.1627,-0.1353,-0.1777]},"U":{"we":[-0.0606,0.2568,-0.1591],"ate":[-1.0636,-1.2612,0.691],"baked":[-0.9882,-1.1733,0.6626],"wore":[-0.5397,-0.5517,0.3319],"painted":[-0.8004,-0.9234,0.4999],"orange":[-2.1117,2.2576,-0.9951],"cake":[0.9395,1.86,0.1893],"slices":[1.2828,2.1175,0.2183],"shirts":[1.6921,-0.9623,-0.6698],"hats":[1.7491,-0.9985,-0.6448]},"b":{"we":-1.8519,"ate":1.3752,"baked":0.998,"wore":-0.4965,"painted":-0.2233,"orange":-0.3329,"cake":0.8249,"slices":1.2156,"shirts":-0.7494,"hats":-0.7596},"WQ":[[1.0874,-0.026,-0.0053],[0.2714,0.9176,-0.0246],[0.0381,-0.0109,1.0122]],"WK":[[0.8356,0.2728,0.0446],[-0.0277,1.1378,0.0132],[0.0088,-0.0147,1.0134]],"WV":[[1.0522,-0.2141,0.0113],[-0.1564,1.1263,0.0309],[-0.002,0.0694,1.0234]]};
+const XV=["ate","baked","wore","painted"],XFOOD=["ate","baked"],XN=["cake","slices","shirts","hats"];
+const xmv=(M,x)=>M.map(r=>r.reduce((s,v,j)=>s+v*x[j],0)),xrope=(v,p)=>{const a=p*30*Math.PI/180;return[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a),v[2]]},
+ xsm=a=>{const m=Math.max(...a.filter(isFinite)),e=a.map(v=>isFinite(v)?Math.exp(v-m):0),t=e.reduce((x,y)=>x+y,0);return e.map(v=>v/t)};
+// last-position guess with options: hide, push, hb (hats bias boost), kFrom/vFrom (patch the verb's key/value), P (room)
+function xguess(toks,hide=[],push=[0,0,0],hb=0,o={}){const P=o.P||RA,x=toks.map(w=>P.E[w]),i=toks.length-1,q=xrope(xmv(P.WQ,x[i]),i);
+ const ks=x.map((e,j)=>xrope(xmv(P.WK,(j===1&&o.kFrom)?P.E[o.kFrom]:e),j)),vs=x.map((e,j)=>xmv(P.WV,(j===1&&o.vFrom)?P.E[o.vFrom]:e));
+ const a=xsm(ks.map((k,j)=>hide.includes(j)?-Infinity:dot(q,k)/Math.sqrt(3))),bl=[0,0,0];
+ a.forEach((w,j)=>{if(!w)return;for(let d=0;d<3;d++)bl[d]+=w*vs[j][d]});
+ const h=x[i].map((e,d)=>e+bl[d]+push[d]),p=xsm(VOCAB.map(w=>dot(h,P.U[w])+P.b[w]+(w==="hats"?hb:0))),pr=Object.fromEntries(VOCAB.map((w,k)=>[w,p[k]]));
+ return{a,h,pr,food:pr.cake+pr.slices,cloth:pr.shirts+pr.hats}}
+const XS=v=>["we",v,"orange"];
+const xtest=(o={})=>XV.reduce((n,v)=>{const g=xguess(XS(v),o.hide,o.push,o.hb,o);return n+((XFOOD.includes(v)?g.food:g.cloth)>.5?2:0)},0);
+const xrow=(label,g,lc)=>`<div class="x-row"><span style="font-weight:800;color:${lc||"var(--ink)"}">${label}</span><div class="x-bar"><i style="width:${g.food*100}%;background:var(--fruit)"></i><i style="width:${g.cloth*100}%;background:var(--color)"></i></div><b>${pct(Math.max(g.food,g.cloth))}</b></div>`;
+const xleg=`<div class="x-leg"><span><b style="color:var(--fruit)">■</b> food words (cake, slices)</span><span><b style="color:var(--color)">■</b> clothes words (shirts, hats)</span></div>`;
+const xchips=(id,list,cur,act,lab)=>{if(!$(id))return;$(id).innerHTML=(lab?`<span class="x-lab" style="align-self:center">${lab}</span>`:"")+list.map(([v,t])=>`<button class="chip${v===cur?" on":""}" data-act="${act}" data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join("")};
+const vchips=(id,cur,act)=>xchips(id,XV.map(v=>[v,v]),cur,act,"Verb:");
+const XST={mr:"ate",bb:null,at:"ate",pr:"ate",pa:"wore",pk:false,pv:false,sq:3,dc:1,dt:null,dp:null,ai:0};
+
+/* page 2: meet the room */
+function rMR(){if(!$("mrVerb"))return;vchips("mrVerb",XST.mr,"xmr");const g=xguess(XS(XST.mr)),top=XN.slice().sort((a,b)=>g.pr[b]-g.pr[a]);
+ $("mrRes").innerHTML=`<div class="x-lab">“we ${XST.mr} orange ___”: the room's top guesses</div>${top.slice(0,3).map(w=>`<div class="x-row"><span style="font-weight:800;color:${KC(w)}">${w}</span><div class="x-bar"><i style="width:${g.pr[w]*100}%;background:${KC(w)}"></i></div><b>${pct(g.pr[w])}</b></div>`).join("")}`}
+
+/* ch1: black box */
+const xcell=v=>{const a=Math.min(1,Math.abs(v)/2.5),c=v>=0?"15,139,141":"200,93,5";return`<td style="background:rgba(${c},${(0.12+0.78*a).toFixed(2)});color:${a>.55?"#fff":"var(--ink)"}">${fmt(v)}</td>`};
+function rBB(){if(!$("bbTab"))return;
+ $("bbTab").innerHTML=`<table class="x-heat"><tr><th></th><th>1st</th><th>2nd</th><th>3rd</th></tr>${VOCAB.map(w=>`<tr${XST.bb&&(w==="ate"||w===XST.bb)?' class="hl"':""}><th style="color:${KC(w)}">${w}</th>${RA.E[w].map(xcell).join("")}</tr>`).join("")}</table>`;
+ xchips("bbQ",["baked","wore","orange","cake"].map(w=>[w,w]),XST.bb,"xbb");
+ const d=w=>Math.hypot(...RA.E[w].map((v,i)=>v-RA.E.ate[i]));
+ $("bbV").textContent=!XST.bb?"Look closely, then tap a word.":XST.bb==="baked"?`Yes! Ate and baked are almost twins: their numbers differ by only ${fmt(d("baked"))}. They do the same job, so nudging put them in the same place.`:`Not quite: ${XST.bb} is ${fmt(d(XST.bb))} away from ate. Baked is only ${fmt(d("baked"))} away. Try another!`}
+
+/* ch2: attention grid */
+function rAT(){if(!$("atGrid"))return;vchips("atVerb",XST.at,"xat");const t=["we",XST.at,"orange",XFOOD.includes(XST.at)?"cake":"hats"];
+ const P=RA,x=t.map(w=>P.E[w]),q=x.map((e,i)=>xrope(xmv(P.WQ,e),i)),k=x.map((e,i)=>xrope(xmv(P.WK,e),i));
+ const rows=t.map((w,i)=>xsm(t.map((_,j)=>j<=i?dot(q[i],k[j])/Math.sqrt(3):-Infinity)));
+ $("atGrid").innerHTML=`<div class="x-lab" style="text-align:center;margin-bottom:2px">each row: who that word listens to →</div><table class="x-att2"><tr><th></th>${t.map(w=>`<th style="color:${KC(w)}">${w}</th>`).join("")}</tr>${t.map((w,i)=>`<tr${i===2?' class="hl"':""}><th style="color:${KC(w)}">${w}</th>${rows[i].map((p,j)=>j<=i?`<td style="background:rgba(15,139,141,${(0.08+0.85*p).toFixed(2)});color:${p>.5?"#fff":"var(--ink)"}">${pct(p)}</td>`:`<td class="nope">·</td>`).join("")}</tr>`).join("")}</table>`;
+ const a=rows[2];$("atV").textContent=XFOOD.includes(XST.at)?`Orange gives ${pct(a[1])} of its attention to “${XST.at}”. Does that mean ${XST.at} matters? Attention alone can't tell us.`:`Orange gives “${XST.at}” only ${pct(a[1])} and listens mostly to itself (${pct(a[2])}). Is it ignoring ${XST.at}? Chapter 4 finds out.`}
+
+/* ch3: probe */
+const XAR=RA.E.ate.map((v,i)=>v-RA.E.wore[i]),XARn=Math.hypot(...XAR),XU=XAR.map(v=>v/XARn);
+function rPR(){if(!$("prLine"))return;vchips("prVerb",XST.pr,"xpr");const g=xguess(XS(XST.pr)),th=dot(g.h,XU);
+ const pts=[["ate",dot(RA.E.ate,XU)],["baked",dot(RA.E.baked,XU)],["we",dot(RA.E.we,XU)],["orange",dot(RA.E.orange,XU)],["wore",dot(RA.E.wore,XU)],["painted",dot(RA.E.painted,XU)]];
+ const lo=-1,hi=2.6,X=v=>100*(v-lo)/(hi-lo),z=X(0);
+ const bar=(lab,v,c,cls="")=>`<div class="x-pb${cls}"><span style="color:${c}">${lab}</span><div class="x-pt"><div class="x-p0" style="left:${z}%"></div><i style="left:${Math.min(z,X(v))}%;width:${Math.abs(X(v)-z)}%;background:${c}"></i></div><b>${fmt(v)}</b></div>`;
+ $("prLine").innerHTML=`<div class="x-res" style="gap:4px">${pts.map(([w,v])=>bar(w,v,KC(w))).join("")}${bar("orange, after listening",th,"var(--orange)"," x-pth")}<div class="x-ends" style="padding-left:96px;padding-right:44px"><span style="color:var(--color)">◀ wearing</span><span style="color:var(--fruit)">eating ▶</span></div></div>`;
+ $("prV").textContent=`Alone, orange sits near zero (${fmt(dot(RA.E.orange,XU))}): it could go either way. After hearing “${XST.pr}”, its numbers move to ${fmt(th)}: ${th>.5?"well over on the eating side.":"on the wearing side."}`}
+
+/* ch4: knockouts */
+const KO={v:"ate",hide:[]};
+function rKO(msg){if(!$("koVerb"))return;vchips("koVerb",KO.v,"kov");
+ const t=XS(KO.v),g=xguess(t,KO.hide),base=xguess(t);
+ $("koSent").innerHTML=t.map((w,j)=>`<div class="x-wd" style="--c:${KC(w)}"><button class="x-wb${KO.hide.includes(j)?" off":""}${j===2?" me":""}" data-act="koh" data-v="${j}" aria-pressed="${KO.hide.includes(j)}">${w}</button><div class="x-att">${pct(g.a[j])}<i style="width:${g.a[j]*60}px"></i></div></div>`).join("")+`<div class="x-wd"><div class="x-wb" style="--c:var(--mut);border-style:dotted;cursor:default">?</div><div class="x-att">&nbsp;</div></div>`;
+ const right=XFOOD.includes(KO.v)?"food":"clothes",gotR=right==="food"?g.food:g.cloth;
+ $("koRes").innerHTML=`<div class="x-lab">Orange's guess for the last word</div>${xrow("now",g)}${KO.hide.length?xrow("nothing hidden",base,"var(--mut)"):""}${xleg}`;
+ let v;if(msg)v=msg;else if(!KO.hide.length)v=`Nothing hidden: “we ${KO.v} orange” → ${right} words, ${pct(gotR)} sure. Now hide a word.`;
+ else if(KO.hide.includes(1))v=right==="food"?`Without “${KO.v}”, orange can't tell this is about food, so it says clothes, and gets it wrong.`:`Hide “${KO.v}” and… nothing changes! Orange still says clothes. Why? Try the same with an eating verb.`;
+ else if(KO.hide.includes(2))v=`Orange can't listen to itself, but its own numbers are still added back after listening, so it still picks ${right} words (${pct(gotR)} sure).`;
+ else v=`Hiding “we” barely matters: still ${right} words, ${pct(gotR)} sure.`;
+ $("koV").textContent=v;$("koT").textContent=xtest({hide:KO.hide})+"/8";
+ $("koH").textContent=KO.hide.length?KO.hide.slice().sort().map(j=>["“we”","the verb","orange"][j]).join(" + "):"nothing"}
+
+/* ch5: patching */
+function rPA(){if(!$("paDir"))return;const base=XST.pa,src=base==="wore"?"ate":"wore";
+ xchips("paDir",[["wore","Paste ate into “we wore orange”"],["ate","Paste wore into “we ate orange”"]],base,"xpa");
+ $("paTog").innerHTML=`<span class="x-lab" style="align-self:center">Paste ${src}'s:</span><button class="chip${XST.pk?" on":""}" data-act="xpk" aria-pressed="${XST.pk}">key</button><button class="chip${XST.pv?" on":""}" data-act="xpv" aria-pressed="${XST.pv}">value</button>`;
+ const o={};if(XST.pk)o.kFrom=src;if(XST.pv)o.vFrom=src;const g=xguess(XS(base),[],[0,0,0],0,o),g0=xguess(XS(base));
+ $("paRes").innerHTML=`<div class="x-lab">Orange listens to the verb: <b>${pct(g.a[1])}</b>${XST.pk||XST.pv?` (was ${pct(g0.a[1])})`:""}</div>${xrow("now",g)}${XST.pk||XST.pv?xrow("unpatched",g0,"var(--mut)"):""}${xleg}`;
+ const want=base==="wore"?"food":"clothes",got=want==="food"?g.food:g.cloth;
+ $("paV").textContent=!XST.pk&&!XST.pv?`Nothing pasted yet. Tap key, value, or both.`:XST.pk&&XST.pv?`Both pasted: the answer flips to ${want} (${pct(got)})! The key grabs attention, the value delivers the message.`:XST.pv?`Value only: ${src}'s message is in there, but orange is barely listening to the verb (${pct(g.a[1])}), so it mostly stays ${base==="wore"?"clothes":"food"}.`:`Key only: orange now listens hard (${pct(g.a[1])}), but the verb still passes ${base}'s value. No flip.`}
+
+/* ch6: steering */
+function rST(){if(!$("stR"))return;const al=+$("stR").value,push=XAR.map(x=>x*al),ga=xguess(XS("ate"),[],push),gw=xguess(XS("wore"),[],push);
+ $("stVal").textContent=al===0?"none":(al>0?"food ":"clothes ")+"× "+Math.abs(al).toFixed(2);
+ $("stRes").innerHTML=`<div class="x-lab">What orange guesses next</div>${xrow("we ate orange",ga,"var(--fruit)")}${xrow("we wore orange",gw,"var(--color)")}${xleg}`;
+ const fa=ga.food>.5,fw=gw.food>.5;
+ $("stV").textContent=al===0?"No push: each sentence gets its own kind of word. Slide right.":fa&&!fw?"A gentle push: the sentences still win, the room is just a bit more food-minded.":fa&&fw?"Pushed hard: now even “we wore orange” gets food. The push beats the sentence!":!fa&&!fw?"Pushed the other way: everything becomes clothes, even after “ate”.":"Something unexpected: keep sliding!";
+ $("stT").textContent=xtest({push})+"/8";
+ if($("hbR")){const hb=+$("hbR").value,gh=xguess(XS("ate"),[],[0,0,0],hb).pr.hats;
+  $("hbV").innerHTML=(hb===0?`Boost: none. After “we ate orange”, hats gets ${pct(gh)}.`:`Boost: +${hb}. After “we ate orange”, hats gets <b>${pct(gh)}</b>${gh>.5?": the room now says hats after everything! One number did that.":"."}`)+` Pattern test: <b>${xtest({hb})}/8</b>.`}}
+
+/* ch7: squeezed ideas */
+function rSQ(){const el=$("sqC");if(!el)return;const n=+$("sqR").value;$("sqN").textContent=n;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+ const cx=W/2,cy=H/2,R=Math.min(W,H)/2-26,cols=["var(--fruit)","var(--color)","var(--lens)","var(--worker)","var(--orange)","var(--coach)","#d6336c","#8a6d3b","#4c6ef5","#2b8a3e"];
+ let s=`<svg width="${W}" height="${H}" role="img" aria-label="${n} idea arrows sharing 2 numbers"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 5"/>`;
+ for(let k=0;k<n;k++){const a=(n===2?k*90:k*360/n)*Math.PI/180-Math.PI/2,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${cols[k]}" stroke-width="5" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="7" fill="${cols[k]}"/>`}
+ el.innerHTML=s+"</svg>";
+ const ov=n===2?0:Math.cos(2*Math.PI/n);
+ $("sqV").textContent=n===2?"Two ideas, two numbers: the arrows sit at right angles, completely separate. Push one and the other doesn't move.":n===3?`Three ideas: they spread out evenly. Each one now points a little against its neighbours (overlap ${fmt(ov)}).`:n===4?"Four ideas: pairs point in opposite directions. Pushing one pulls its opposite down.":`${n} ideas in 2 numbers: neighbours overlap by ${fmt(ov)}. Turn one up and its neighbours rise ${Math.round(ov*100)}% as much. The more you squeeze, the more ideas blur together.`}
+
+/* ch8: programming by hand */
+function hdGuess(v,s,g){const E={we:[0,0,0],ate:[1,1,0],baked:[1,1,0],wore:[-1,1,0],painted:[-1,1,0],orange:[0,0,1]};const x=["we",v,"orange"].map(w=>E[w]);
+ const a=xsm(x.map(e=>s*e[1]/Math.sqrt(3))),h0=a.reduce((t,w,j)=>t+w*g*x[j][0],0),p=xsm(VOCAB.map(w=>["cake","slices"].includes(w)?3*h0+2:["shirts","hats"].includes(w)?-3*h0+2:0));
+ const pr=Object.fromEntries(VOCAB.map((w,k)=>[w,p[k]]));return{a,food:pr.cake+pr.slices,cloth:pr.shirts+pr.hats}}
+function rHD(){if(!$("hdS"))return;const s=+$("hdS").value,g=+$("hdG").value;$("hdSv").textContent=s;$("hdGv").textContent=g;
+ const rs=XV.map(v=>[v,hdGuess(v,s,g)]),ok=rs.filter(([v,r])=>(XFOOD.includes(v)?r.food:r.cloth)>.5).length*2,worst=Math.min(...rs.map(([v,r])=>XFOOD.includes(v)?r.food:r.cloth));
+ $("hdRes").innerHTML=`<div class="x-lab">Your room's guesses · orange listens to the verb: <b>${pct(rs[0][1].a[1])}</b></div>${xrow("we ate orange",rs[0][1],"var(--fruit)")}${xrow("we wore orange",rs[2][1],"var(--color)")}${xleg}`;
+ $("hdV").innerHTML=ok<8?`Pattern test: <b>${ok}/8</b>. With no food-ness passed along, orange has nothing to go on. Turn up the second slider.`:worst<.9?`Pattern test: <b>8/8</b>, but only ${pct(worst)} sure on the hardest sentence. Goal: at least 90% sure everywhere.`:`Pattern test: <b>8/8</b>, at least ${pct(worst)} sure everywhere. 🎉 You programmed a language model by hand!`}
+
+/* ch9: detective games */
+const XB=JSON.parse(JSON.stringify(RA));XB.b.hats=6;
+const DCASE={1:{X:XB,Y:RA,brief:"Case 1: someone changed one number by hand. Which room?",ans:"X"},2:{X:RA,Y:RC,brief:"Case 2: one room read a lopsided storybook, mostly food. Which one?",ans:"Y"}};
+function rDT(){if(!$("dtCase"))return;const c=DCASE[XST.dc];xchips("dtCase",[[1,"Case 1"],[2,"Case 2"]],XST.dc,"xdc");$("dtBrief").textContent=c.brief;
+ xchips("dtTests",[["pt","Pattern test"],["we","After “we”?"],["b","Biases"]],XST.dt,"xdt","Run:");
+ let out="";
+ if(XST.dt==="pt")out=["X","Y"].map(r=>`<div class="x-row"><span style="font-weight:800">Room ${r}</span><div class="x-bar"><i style="width:${xtest({P:c[r]})/8*100}%;background:var(--coach)"></i></div><b>${xtest({P:c[r]})}/8</b></div>`).join("");
+ else if(XST.dt==="we")out=["X","Y"].map(r=>{const F=forward(c[r],["we","ate"]),p=F.pos[0].p;return`<div class="x-lab">Room ${r}, after “we”:</div><div class="x-vb">${XV.map(v=>`<span style="color:${KC(v)}">${v} <b>${pct(p[VOCAB.indexOf(v)])}</b></span>`).join("")}</div>`}).join("");
+ else if(XST.dt==="b")out=["X","Y"].map(r=>`<div class="x-lab">Room ${r}, bias numbers:</div><div class="x-vb">${VOCAB.map(w=>`<span style="color:${KC(w)}">${w} <b${Math.abs(c[r].b[w])>3?' style="background:#ffe066;color:#241d2c;border-radius:4px;padding:0 3px"':""}>${fmt(c[r].b[w])}</b></span>`).join("")}</div>`).join("");
+ else out=`<div class="small">Pick a test above.</div>`;
+ $("dtOut").innerHTML=out;xchips("dtPick",[["X","Room X"],["Y","Room Y"]],XST.dp,"xdp","Suspect:");
+ $("dtV").textContent=!XST.dp?"Run a test or two, then pick a suspect.":XST.dp===c.ans?(XST.dc===1?"Correct! Room X's hats bias was set to 6. It shows up in the pattern test and as an odd number in the biases.":"Correct! Both pass the pattern test, but after “we”, room Y expects an eating verb almost every time. That's what it mostly read."):"Not this one. Try another test!"}
+
+/* ch10: AI reads AI */
+const AIS=[["Numbers only","It guessed: a tiny next-word model with 10 words and 3 numbers each, probably one layer of attention. It noticed some rows were twins.","Right! But it mixed up which table reads words in and which scores words out. They're the same shape."],
+ ["Hint: it reads sentences","It treated it as attention and tried every way to wire the three 3×3 tables. It decided the room mostly guesses from the current word only.","Half right. It still had the in and out tables swapped, so its rules were wrong."],
+ ["Hint: the 10 words","It fixed the swap and worked out the storybook: “we {ate|baked} orange {cake|slices}”, “we {wore|painted} orange {shirts|hats}”. It noticed the nouns' rows were never trained.","Excellent detective work, all true!"],
+ ["Its verdict","“The room fails the food-or-clothes rule, or at best gets it right two times in three.”","Wrong! The room passes 8/8. It guessed how the room uses its tables, guessed wrong, and its pretend room failed."]];
+function rAI(){if(!$("aiStep"))return;xchips("aiStep",AIS.map((a,i)=>[i,a[0]]),XST.ai,"xai");const a=AIS[XST.ai];
+ $("aiOut").innerHTML=`<div class="x-lab">🤖 What it said</div><div style="font-size:15px">${a[1]}</div><div class="x-lab" style="margin-top:4px">🔍 The truth</div><div style="font-size:15px;font-weight:700">${a[2]}</div>`;
+ $("aiV").textContent=XST.ai<3?"Tap the next step to give it another hint.":"Testing beats guessing: our experiments actually ran the room, so we know it works."}
+
+function rX(){rMR();rBB();rAT();rPR();rKO();rPA();rST();rSQ();rHD();rDT();rAI()}
+document.getElementById("book").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+ const map={xmr:"mr",xbb:"bb",xat:"at",xpr:"pr",xpa:"pa",xai:"ai",xdt:"dt",xdp:"dp"};
+ if(map[a]){XST[map[a]]=a==="xai"?+v:v;if(a==="xpa"){XST.pk=false;XST.pv=false}rX();return}
+ if(a==="xdc"){XST.dc=+v;XST.dt=null;XST.dp=null;rDT();return}
+ if(a==="xpk"){XST.pk=!XST.pk;rPA();return}if(a==="xpv"){XST.pv=!XST.pv;rPA();return}
+ if(a==="kov"){KO.v=v;rKO();return}
+ if(a==="koh"){const j=+v,nh=KO.hide.includes(j)?KO.hide.filter(x=>x!==j):[...KO.hide,j];if(nh.length<3){KO.hide=nh;rKO()}else rKO("Orange has to listen to at least one word, so you can't hide all three.")}});
+document.getElementById("book").addEventListener("input",e=>{const id=e.target.id;if(id==="stR"||id==="hbR")rST();if(id==="sqR")rSQ();if(id==="hdS"||id==="hdG")rHD()});
+addEventListener("resize",()=>setTimeout(rSQ,300));
+
+/* ---------- renderers ---------- */
+const MM={};
+const fmtN=v=>Number.isInteger(v)?String(v).replace("-","−"):fmt(v);
+const mmQ=(id,k)=>{const el=$(id);return el?el.querySelector(`[data-mm="${k}"]`):null};
+function mmRender(id,W,x,o){const el=$(id);if(!el)return;const n=W.length,m=x.length,key=JSON.stringify([W,x]);let st=MM[id];
+ if(!st||st.key!==key){if(st&&st.timer)clearInterval(st.timer);st=MM[id]={key,k:0,timer:null}}
+ Object.assign(st,{W,x,o,n,m,q:W.map(r=>r.reduce((a,v,j)=>a+v*x[j],0)),steps:[]});for(let i=0;i<n;i++){for(let j=0;j<m;j++)st.steps.push([i,j]);st.steps.push([i,m])}
+ let h=`<div class="mmx" style="grid-template-columns:auto repeat(${m},46px) 12px 56px"><div></div><div class="lab" style="grid-column:2/${m+2}">${o.wl}</div><div></div><div class="lab">${o.xl}</div>`;
+ for(let j=0;j<m;j++)h+=`<div style="grid-column:1/${m+3}"></div><div class="c x" data-mm="x${j}">${fmtN(x[j])}</div>`;
+ h+=`<div style="grid-column:1/${m+3}"></div><div class="lab">${o.rl}</div>`;
+ for(let i=0;i<n;i++){h+=`<div class="rl">row ${i+1}</div>`;for(let j=0;j<m;j++)h+=`<div class="c w" data-mm="w${i}_${j}">${fmtN(W[i][j])}</div>`;h+=`<div class="ar">→</div><div class="c r" data-mm="r${i}"></div>`}
+ h+=`</div><div class="mrd" data-mm="rd"></div><div class="row3" style="margin-top:8px"><button class="btn pri" data-act="mmplay" data-v="${id}">${st.timer?"⏸ Pause":"▶ Play"}</button><button class="btn" data-act="mmstep" data-v="${id}">Step</button><button class="btn" data-act="mmreplay" data-v="${id}">↺ Replay</button></div>`;
+ el.innerHTML=h;mmShow(id)}
+function mmShow(id){const st=MM[id],el=$(id);if(!st||!el)return;const{W,x,o,n,m,q,steps,k}=st,ord=["1st","2nd","3rd","4th"];
+ el.querySelectorAll(".mmx .c").forEach(c=>c.classList.remove("hl","on"));
+ for(let i=0;i<n;i++){const idx=steps.findIndex(s=>s[0]===i&&s[1]===m),done=idx<k,r=mmQ(id,"r"+i);r.textContent=done?fmtN(+q[i].toFixed(2)):"";r.classList.toggle("done",done)}
+ const rd=mmQ(id,"rd");if(k===0){rd.innerHTML=`Press Play. Each answer lands where a row of the table meets ${o.who}.`;return}
+ const[i,j]=steps[k-1],terms=x.map((_,t)=>`${fmtN(W[i][t])}×${fmtN(x[t])}`);
+ for(let t=0;t<m;t++){mmQ(id,`w${i}_${t}`).classList.add("hl");mmQ(id,"x"+t).classList.add("hl")}
+ if(j<m){mmQ(id,`w${i}_${j}`).classList.add("on");mmQ(id,"x"+j).classList.add("on");mmQ(id,"r"+i).classList.add("hl");
+  const part=x.slice(0,j+1).reduce((a,_,t)=>a+W[i][t]*x[t],0);rd.innerHTML=`Row ${i+1} meets ${o.who}.<br>${terms.slice(0,j+1).join(" + ")} = <b>${fmtN(+part.toFixed(2))}</b>${j<m-1?" …":""}`}
+ else{mmQ(id,"r"+i).classList.add("on");rd.innerHTML=`${terms.join(" + ")}<br>= <b>${fmtN(+q[i].toFixed(2))}</b>, the ${ord[i]} number of ${o.name}`+(i===n-1?`<br>${o.name} = [${q.map(v=>fmtN(+v.toFixed(2))).join(", ")}]`:"")}}
+function mmStop(id){const st=MM[id];if(!st)return;clearInterval(st.timer);st.timer=null;const b=$(id)&&$(id).querySelector('[data-act="mmplay"]');if(b)b.textContent="▶ Play"}
+function mmStopAll(){Object.keys(MM).forEach(mmStop)}
+function mmPlay(id){const st=MM[id];if(!st)return;if(st.timer){mmStop(id);return}if(st.k>=st.steps.length)st.k=0;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){st.k=st.steps.length;mmShow(id);return}
+ const b=$(id).querySelector('[data-act="mmplay"]');if(b)b.textContent="⏸ Pause";
+ st.timer=setInterval(()=>{if(!$(id)){mmStop(id);return}st.k++;mmShow(id);if(st.k>=st.steps.length)mmStop(id)},700)}
+function rIntro(){mmRender("mmEx",[[1,0],[0,2]],[3,2],{wl:"the table",xl:"vector",rl:"new",who:"the vector's column",name:"the new vector"})}
+const MLA=[[0.8,-0.5,0.3],[-0.6,0.9,0.2],[0.4,0.4,-0.7],[-0.3,-0.8,0.5],[0.7,0.1,0.6],[-0.9,0.3,-0.2]],MLB=[[0.5,-0.2,0.3,0.1,-0.4,0.2],[0.1,0.6,-0.3,0.2,0.3,-0.1],[-0.2,0.1,0.4,-0.3,0.2,0.5]];
+function rMLP(){const el=$("mlp");if(!el)return;const h=forward(preP(),S.sent).pos[2].h,mv=(M,x)=>M.map(r=>r.reduce((a,v,j)=>a+v*x[j],0)),u=mv(MLA,h),b=u.map(v=>Math.max(0,v)),m=mv(MLB,b),out=h.map((v,i)=>v+m[i]);
+ const chips=(a,cls,dim)=>`<div class="mrow">${a.map((v,i)=>`<span class="mc ${cls} ${dim&&dim[i]?"zero":""}">${fmt(v)}</span>`).join("")}</div>`;
+ const row=(n,t,a,cls,d,dim)=>`<div class="mstep fade" style="animation-delay:${d}s"><div class="ml"><b>${n}</b> ${t}</div>${chips(a,cls,dim)}</div>`;
+ el.innerHTML=row("","orange, after attention",h,"o",.1)+row("①","widen: × table A → 6 numbers",u,"w",.5)+row("②","bend: negatives become 0",b,"w",.9,u.map(v=>v<0))+row("③","squeeze: × table B → 3 numbers",m,"s",1.3)+row("④","add to its own numbers",out,"o",1.7)}
+function rRule(){if(!$("eTab"))return;$("eTab").innerHTML=`<thead><tr><th>word</th><th>1st</th><th>2nd</th><th>3rd</th></tr></thead><tbody>`+VOCAB.map(w=>`<tr class="${w===S.pick?"on":""}" data-act="pick" data-v="${w}"><td><span style="color:${KC(w)}">●</span> ${w}</td>${preP().E[w].map(x=>`<td>${fmt(x)}</td>`).join("")}</tr>`).join("")+"</tbody>";drawMap($("mapR"),{focus:[S.pick],P:preP()})}
+function wRow(P,Dl){const dm={};(Dl||[]).forEach(d=>dm[d.k.join(",")]=d.delta);const one=(n,l)=>`<div class="wm"><h4>${l}</h4><div class="g g3">${P[n].map((r,i)=>r.map((v,j)=>{const d=dm[`${n},${i},${j}`]||0,c=Math.abs(d)>.0005?(d>0?"up":"dn"):"";return`<div class="c ${c}">${fmt(v)}${c?(d>0?"↑":"↓"):""}</div>`}).join("")).join("")}</div></div>`;
+ return one("WQ","W<sub>Q</sub>")+`<div class="wsep"></div>`+one("WK","W<sub>K</sub>")+`<div class="wsep"></div>`+one("WV","W<sub>V</sub>")}
+function rSlow(){if(!$("s1w"))return;const sent=S.sent,P=preP(),F=forward(P,sent),f=2,po=F.pos[f],seen=sent.slice(0,f+1);
+ $("s1w").innerHTML=words(sent);$("s1f").innerHTML=slipFan([0,1,2].map(i=>[sent.slice(0,i+1).join(" "),"?"]));
+ $("s2").innerHTML=sent.map((w,i)=>`<div><b style="color:${KC(w)}">${w}</b> → ${vec(F.x[i])}</div>`).join("");
+ $("s3w").innerHTML=wRow(P);
+ {const T=S.mmT||"Q",nm={Q:"query",K:"key",V:"value"};$("mmSel").innerHTML=["Q","K","V"].map(t=>`<button class="${t===T?"on":""}" data-act="mmt" data-v="${t}">W<sub>${t}</sub> → ${nm[t]}</button>`).join("");
+ const mw=S.mmW??f,wn=sent[mw];mmRender("mmQ",P["W"+T],F.x[mw],{wl:`rule table W<sub>${T}</sub>`,xl:wn,rl:nm[T],who:`${wn}'s numbers`,name:`${wn}'s ${nm[T]}`})}
+ $("s3s").innerHTML=`<table class="rt"><tr><td><b>Slip</b></td><td><b>Whose query asks</b></td><td><b>Keys and values it sees</b></td></tr>`+[0,1,2].map(i=>`<tr><td>${sent.slice(0,i+1).join(" ")} ___</td><td style="color:${KC(sent[i])};font-weight:800">${sent[i]}</td><td>${sent.slice(0,i+1).join(", ")}</td></tr>`).join("")+`</table>`;
+ $("s3").innerHTML=sent.map((w,i)=>`<div style="margin-bottom:6px"><b style="color:${KC(w)}">${w}</b> ${vec(F.x[i])}<br>query ${vec(F.q0[i])}<br>key ${vec(F.k0[i])}<br>value ${vec(F.v[i])}</div>`).join("");
+ const ang=v=>Math.atan2(v[1],v[0])*180/Math.PI;
+ {const nrm=d=>{d=((d+180)%360+360)%360-180;return d===-180?180:d},say=g=>Math.abs(g)<.5?"same direction":`${Math.round(Math.abs(g))}° ${g>0?"left":"right"}`;$("s4g").innerHTML=`<div style="color:var(--mut)">How far each key points from orange's query:</div>`+seen.map((w,i)=>{const g0=nrm(ang(F.k0[i])-ang(F.q0[f])),d=f-i,g1=g0-d*30;return`<div><b style="color:${KC(w)}">${w}</b>: ${say(g0)} → <b>${say(g1)}</b> <span style="color:var(--mut)">(${d===0?"same position, no change":d+" apart: changes by "+d*30+"°"})</span></div>`}).join("")}
+ $("s4t").innerHTML=`<table class="rt"><tr><td><b>Word</b></td><td><b>Position</b></td><td><b>Query</b></td><td><b>Key</b></td><td><b>Value</b></td></tr>`+sent.map((w,i)=>`<tr><td style="color:${KC(w)};font-weight:800">${w}</td><td>${i}</td><td>${i*30}°</td><td>${i*30}°</td><td>never</td></tr>`).join("")+`</table>`;
+ $("s4o").innerHTML=`<div>orange sits at position ${f}, so: turn ${f*30}°</div><div><b>query</b> ${vec(F.q0[f])} → <b>${vec(F.q[f])}</b></div><div><b>key</b> ${vec(F.k0[f])} → <b>${vec(F.k[f])}</b></div><div><b>value</b> ${vec(F.v[f])} → unchanged</div><div style="color:var(--mut)">The third number stays the same in each.</div>`;
+ rArrows(F);
+ $("s5m").innerHTML=`<div class="mask" style="grid-template-columns:auto repeat(${sent.length},minmax(44px,1fr))"><div></div>${sent.map(w=>`<div class="mh" style="color:${KC(w)}">${w}</div>`).join("")}${sent.map((a,i)=>`<div class="mh" style="color:${KC(a)};text-align:right">${a}</div>`+sent.map((b,j)=>`<div class="mc ${j<=i?"ok":"no"} ${i===f?"me":""}">${j<=i?"✓":""}</div>`).join("")).join("")}</div>`;
+ {const n=seen.length,cls=["a","b","g3c"];let g=`<div class="hm" style="grid-template-columns:repeat(3,minmax(44px,auto)) 10px repeat(${n},minmax(56px,auto))">`;
+  g+=`<div class="lab" style="grid-column:1/5;text-align:right">turned keys it may see →</div>`+seen.map(w=>`<div class="h" style="color:${KC(w)}">${w}</div>`).join("");
+  for(let d=0;d<3;d++)g+=`<div class="lab" style="grid-column:1/4;text-align:right">${["1st","2nd","3rd"][d]} numbers</div><div></div>`+seen.map((w,i)=>`<div class="c ${cls[d]}">${fmt(F.k[i][d])}</div>`).join("");
+  g+=F.q[f].map((v,d)=>`<div class="c ${cls[d]}">${fmt(v)}</div>`).join("")+`<div style="font-weight:800;text-align:center">→</div>`+seen.map((w,i)=>`<div class="c r pop">${fmt(po.raw[i])}</div>`).join("");
+  g+=`<div class="lab" style="grid-column:1/4;text-align:center">orange's turned query</div><div></div><div class="lab" style="grid-column:5/${5+n};text-align:center">match scores</div></div>`;$("s6g").innerHTML=g;
+  $("s6t").innerHTML=`These are the <b>turned</b> query and keys from Step 5 (orange's key ${vec(F.k0[f])} → ${vec(F.k[f])}). Each score is then ÷ √3, a kind of <b>normalizing</b> that keeps scores calm.`;
+ $("s6").innerHTML=seen.map((w,i)=>`<div style="white-space:nowrap;font-size:clamp(11px,3.6cqi,14px)"><b style="color:${KC(w)}">${w}</b>: ${F.q[f].map((q,d)=>`<span class="t${cls[d]}">${fmt(q)}×${fmt(F.k[i][d])}</span>`).join(" + ")} = <b>${fmt(po.raw[i])}</b></div><div style="white-space:nowrap;font-size:clamp(11px,3.6cqi,14px);padding-left:1.5em;margin-bottom:4px;color:var(--mut)">÷ √3 = <b style="color:var(--ink)">${fmt(po.s[i])}</b></div>`).join("")}
+ $("s7").innerHTML=seen.map((w,i)=>`<span style="color:${KC(w)}">${w}</span><div><div class="b grow" style="width:${(po.a[i]*100).toFixed(1)}%"></div></div><span>${pct(po.a[i])}</span>`).join("");
+ $("s7n").textContent=S.seen<40?"This rulebook is still young, so the shares are mostly guesswork. Train it later in the book and come back.":`Most of orange's attention goes to “${seen[po.a.indexOf(Math.max(...po.a))]}”.`;
+ {const sm2=a=>{const e=a.map(Math.exp),t=e.reduce((x,y)=>x+y,0);return e.map(x=>x/t)},b0=sm2(po.s),s2=po.s.map(x=>2*x),b2=sm2(s2),L=b2.indexOf(Math.max(...b2)),cell=(p,i,d)=>`<td><div class="gcell"><b>${Math.round(p*100)}%${d?` <small style="color:${d>0?"var(--up)":"var(--mut)"}">${d>0?"+":"−"}${Math.abs(d)}</small>`:""}</b><i><u style="width:${p*100}%;background:${KC(seen[i])}"></u></i></div></td>`;
+  if($("s7gap"))$("s7gap").innerHTML=`<table class="gt"><tr><th></th>${seen.map(w=>`<th style="color:${KC(w)}">${w}</th>`).join("")}</tr><tr class="sc"><td>Scores</td>${po.s.map(x=>`<td>${fmt(x)}</td>`).join("")}</tr><tr><td>shares</td>${b0.map((p,i)=>cell(p,i,0)).join("")}</tr><tr class="sc"><td>Spread apart (each score doubled)</td>${s2.map(x=>`<td>${fmt(x)}</td>`).join("")}</tr><tr><td>shares · <b style="color:var(--up)">${seen[L]} gains</b></td>${b2.map((p,i)=>cell(p,i,Math.round(p*100)-Math.round(b0[i]*100))).join("")}</tr></table>`}
+ {const e=po.s.map(Math.exp),sm=e.reduce((a,b)=>a+b,0);$("s7x").innerHTML=`<div><b>1. Raise e to each score</b></div>`+seen.map((w,i)=>`<div><span style="color:${KC(w)};font-weight:800">${w}</span>: e<sup>${fmt(po.s[i])}</sup> = ${fmt(e[i])}</div>`).join("")+`<div style="margin-top:6px"><b>2. Add them up</b></div><div>total = ${seen.map((w,i)=>fmt(e[i])).join(" + ")} = <b>${fmt(sm)}</b></div><div style="margin-top:6px"><b>3. Divide each by the total</b></div>`+seen.map((w,i)=>`<div><span style="color:${KC(w)};font-weight:800">${w}</span>: ${fmt(e[i])} ÷ ${fmt(sm)} = <b>${pct(po.a[i])}</b></div>`).join("")}
+ $("s7all").innerHTML=[0,1].map(i=>`<div><b style="color:${KC(sent[i])}">${sent[i]}</b> looks at: ${F.pos[i].a.map((a,j)=>`${sent[j]} ${pct(a)}`).join(", ")}</div>`).join("");
+ $("s8r").innerHTML=`<b>So far</b> (Steps 3–8), orange compared its query with every key and <b>decided</b> how much to listen to each word: ${seen.map((w,i)=>`<b style="color:${KC(w)}">${w}</b> ${pct(po.a[i])}`).join(", ")}. But deciding isn't listening: orange's own numbers haven't changed yet.`;
+ $("s8").innerHTML=seen.map((w,i)=>`<div>${i?"+":"&nbsp;&nbsp;"} ${pct(po.a[i])} × ${w}'s value ${vec(F.v[i])} <a data-act="see3" data-v="V:${i}" style="font-weight:800;color:var(--worker);text-decoration:underline;cursor:pointer;white-space:nowrap">see how →</a></div>`).join("")+`<div>= blend ${vec(po.blend)}</div><div>orange's own ${vec(F.x[f])} + blend = <b style="color:var(--blend)">${vec(po.h)}</b></div>`;
+ const rank=po.p.map((p,i)=>[VOCAB[i],p,i]).sort((a,b)=>b[1]-a[1]);
+ const tgt=sent[3];let shown=rank.slice(0,6);if(!shown.some(r=>r[0]===tgt))shown=[...rank.slice(0,5),rank.find(r=>r[0]===tgt)];const rest=rank.filter(r=>!shown.includes(r));
+ $("s9").innerHTML=shown.map(([w,p])=>`<span style="color:${KC(w)}">${w}</span><div><div class="b grow" style="width:${(p*100).toFixed(1)}%;background:${KC(w)}"></div></div><span>${pct(p)}</span>`).join("")+`<span style="color:var(--mut)">others</span><div></div><span style="color:var(--mut)">${pct(rest.reduce((a,r)=>a+r[1],0))}</span>`;
+ {const ex=po.logit.map(Math.exp),tot=ex.reduce((a,b)=>a+b,0);$("s9e").innerHTML=rank.map(([w,p,i])=>`<div><b style="color:${KC(w)}">${w}</b>: e<sup>${fmt(po.logit[i])}</sup> = ${fmt(ex[i])} → ${fmt(ex[i])} ÷ ${fmt(tot)} = <b>${pct(p)}</b></div>`).join("")+`<div style="margin-top:4px;color:var(--mut)">total of all 10 = ${fmt(tot)}; the chances add up to 100%</div>`}
+ $("s9x").innerHTML=rank.slice(0,2).map(([w,p,i])=>`<div><b style="color:${KC(w)}">${w}</b>: ${po.h.map((x,d)=>`${fmt(x)}×${fmt(P.U[w][d])}`).join(" + ")} + bonus ${fmt(P.b[w])} = <b>${fmt(po.logit[i])}</b></div>`).join("");
+ if(S.nudged){const A=forward(S.P,sent),ex=exam(),floor=Math.log(8)/3;
+  $("s10").innerHTML=`<table class="gt"><tr><th style="text-align:left">After</th><th>Next word</th><th>Chance</th><th>Surprise</th></tr>${[0,1,2].map(i=>{const pp=F.pos[i],ti=VOCAB.indexOf(pp.target);return`<tr class="sc"><td style="color:var(--ink)">${sent.slice(0,i+1).join(" ")}</td><td><b style="color:${KC(pp.target)}">${pp.target}</b></td><td>${pct(pp.p[ti])}</td><td><b>${fmt(pp.L)}</b></td></tr>`}).join("")}<tr class="sc"><td colspan="3" style="color:var(--ink)">Average · after the nudge</td><td><b>${fmt(F.loss)}</b> → <b>${fmt(A.loss)}</b></td></tr></table><div style="margin-top:4px">Surprise = <b>−ln(chance)</b>, e.g. −ln(${(F.pos[0].p[VOCAB.indexOf(F.pos[0].target)]).toFixed(2)}) = ${fmt(F.pos[0].L)}. A 100% chance gives 0; tiny chances give big surprises.</div><div>whole storybook: average <b>${fmt(ex.L)}</b>, best possible <b>${fmt(floor)}</b> (why not 0? see Tell me more)${ex.L-floor<.2?` <b style="color:var(--coach)">nearly there!</b>`:""}</div>`;
+  $("s10why").innerHTML=`<b>Why not 0?</b> The storybook itself has choices: after “we” comes any of 4 verbs (25% each), after “orange” either of 2 nouns (50% each). Even a perfect guesser can't know which, so its average surprise stays at ${fmt(floor)}.`;
+  $("s10w").innerHTML=wRow(S.P,S.deltas)}
+ else{$("s10why").innerHTML="";$("s10").innerHTML="Turn to this page to see the surprise scores.";$("s10w").innerHTML=wRow(S.P)}
+ {const k=["E","orange",0],h=.01,Q=clone(P),o=get(Q,k);set(Q,k,o+h);const up=total(Q,sent);set(Q,k,o-h);const dn=total(Q,sent);set(Q,k,o);const slope=(up-dn)/(2*h),nd=-LR.E*slope;
+  $("s10x").innerHTML=`<div>orange's 1st number is ${fmt(o)}</div><div>push up a hair → surprise ${up.toFixed(4)}</div><div>push down a hair → surprise ${dn.toFixed(4)}</div><div>slope ${fmt(slope)} → nudge = −${LR.E} × slope = <b>${nd>=0?"+":"−"}${fmt(Math.abs(nd))}</b></div>`}}
+const ang2=v=>Math.atan2(v[1],v[0])*180/Math.PI,len2=v=>Math.hypot(v[0],v[1]),nrm180=d=>{d=((d+180)%360+360)%360-180;return d===-180?180:d};
+const sayAng=a=>{const r=Math.round(nrm180(a));return(r<0?"−":"")+Math.abs(r)+"°"};
+function drawVec(el,o){if(!el)return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const cx=W/2,cy=H/2,L=Math.max(...o.arrows.map(a=>len2(a.v)),.05),sc=(Math.min(W,H)/2-22)/L,P=v=>[cx+v[0]*sc,cy-v[1]*sc];
+ let h=`<svg role="img" aria-label="${o.label}"><rect width="${W}" height="${H}" rx="12" fill="light-dark(#fff8ea,#262130)"/><line x1="10" y1="${cy}" x2="${W-10}" y2="${cy}" stroke="var(--line)" stroke-width="2"/><line x1="${cx}" y1="8" x2="${cx}" y2="${H-8}" stroke="var(--line)" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${L*sc}" fill="none" stroke="var(--mut)" stroke-opacity=".35" stroke-dasharray="4 4"/>`;
+ if(o.arc){const[a0,a1]=o.arc,r=Math.min(40,L*sc*.55),p=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)],[x0,y0]=p(a0),[x1,y1]=p(a1);if(Math.abs(a1-a0)>1)h+=`<defs><marker id="am${el.id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blend)"/></marker></defs><path d="M${x0} ${y0} A${r} ${r} 0 ${Math.abs(a1-a0)>180?1:0} 0 ${x1} ${y1}" fill="none" stroke="var(--blend)" stroke-width="3" marker-end="url(#am${el.id})"/>`}
+ o.arrows.forEach(a=>{const[tx,ty]=P(a.v);if(a.legs){h+=`<line x1="${cx}" y1="${cy}" x2="${tx}" y2="${cy}" stroke="var(--color)" stroke-width="4"/><line x1="${tx}" y1="${cy}" x2="${tx}" y2="${ty}" stroke="var(--coach)" stroke-width="4"/><text x="${(cx+tx)/2}" y="${Math.abs(ty-cy)<22?cy-10:cy+(ty<cy?18:-8)}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--color)" paint-order="stroke" stroke="var(--paper)" stroke-width="3" data-x="1">across ${fmt(a.v[0])}</text><text x="${tx+(tx>=cx?6:-6)}" y="${(cy+ty)/2+4}" text-anchor="${tx>=cx?"start":"end"}" font-size="12" font-weight="800" fill="var(--coach)" paint-order="stroke" stroke="var(--paper)" stroke-width="3">up ${fmt(a.v[1])}</text>`}
+  h+=`<line x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}" stroke="${a.col}" stroke-width="${a.dash?3:4}" ${a.dash?'stroke-dasharray="6 5" opacity=".6"':""} stroke-linecap="round"/><circle cx="${tx}" cy="${ty}" r="${a.dash?4:6}" fill="${a.col}" ${a.dash?'opacity=".6"':""}/>`;
+  if(a.lab){const side=a.dash,lx=side?tx+(tx>=cx?10:-10):Math.min(W-30,Math.max(30,tx)),ly=side?ty+(ty>=cy?14:-6):Math.min(H-6,Math.max(14,ty>=cy-4?ty+22:ty-12));h+=`<text x="${lx}" y="${ly}" text-anchor="${side?(tx>=cx?"start":"end"):"middle"}" font-size="12" font-weight="800" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="4">${a.lab}</text>`}});
+ el.innerHTML=h+`<circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/></svg>`}
+function rArrows(F){if(!F)F=forward(preP(),S.sent);const sent=S.sent,f=2;
+ if($("a4sel")){const opts=[["k2",2,`${sent[2]}'s key`],["q",f,"orange's query"],...[0,1].map(i=>["k"+i,i,`${sent[i]}'s key`])];if(!opts.some(o=>o[0]===S.a4))S.a4="k2";
+  $("a4sel").innerHTML=opts.map(([k,,t])=>`<button class="${k===S.a4?"on":""}" data-act="a4" data-v="${k}">${t}</button>`).join("");
+  const isQ=S.a4==="q",i=isQ?f:+S.a4.slice(1),w=sent[i],v=isQ?F.q0[f]:F.k0[i],kind=isQ?"query":"key";
+  $("a4c").innerHTML=`<div><b style="color:${KC(w)}">${w}</b> ${vec(F.x[i])} × W<sub>${isQ?"Q":"K"}</sub> → ${kind} <b>${vec(v)}</b> <a data-act="see3" data-v="${isQ?"Q":"K"}:${i}" style="font-weight:800;color:var(--worker);text-decoration:underline;cursor:pointer;white-space:nowrap">see how →</a></div><div>arrow: <b style="color:var(--color)">across ${fmt(v[0])}</b>, <b style="color:var(--coach)">up ${fmt(v[1])}</b></div><div style="color:var(--mut)">length ${fmt(len2(v))}, pointing at ${sayAng(ang2(v))}${Math.abs(v[1])<.06?". The up part is tiny, so this arrow lies almost flat.":Math.abs(v[0])<.06?". The across part is tiny, so this arrow stands almost straight up or down.":""}</div>`;
+  drawVec($("a4v"),{label:`${w}'s ${kind} as an arrow`,arrows:[{v,col:KC(w)==="var(--worker)"?"var(--worker)":isQ?"var(--orange)":KC(w),legs:true,lab:"tip"}]})}
+ if($("t5p")){const p=S.t5p??2,q0=F.k0[f],q1=rope(q0,p);$("t5p").value=p;$("t5pv").textContent=p;
+  $("t5n").innerHTML=`<div>start [${fmt(q0[0])}, ${fmt(q0[1])}] at ${sayAng(ang2(q0))} → position ${p}: +${p*30}° → <b>[${fmt(q1[0])}, ${fmt(q1[1])}]</b> at ${sayAng(ang2(q1))} <span style="color:var(--mut)">· length ${fmt(len2(q0))} both times</span></div>`;
+  drawVec($("t5v"),{label:"orange's key turning by its position",arc:[ang2(q0),ang2(q0)+p*30],arrows:[{v:q0,col:"var(--orange)",dash:true,lab:"start"},{v:q1,col:"var(--orange)",legs:true,lab:`position ${p}`}]});
+  const sh=S.t5s||0,qs=f+sh,ks=1+sh,rq=rope(F.q0[f],qs),rk=rope(F.k0[1],ks),gap=Math.round(Math.abs(nrm180(ang2(rq)-ang2(rk))));
+  const PRE=[[],["then"],["and","then"],["yes","and","then"],["oh","yes","and","then"]][sh],ws=[...PRE,...sent.slice(0,3)];
+  book.querySelectorAll('[data-act="t5sh"]').forEach(b=>{const add=b.dataset.v==="1";b.classList.toggle("on",add?sh>0:sh===0);b.setAttribute("aria-pressed",add?sh>0:sh===0);if(add){b.textContent=sh?`Add a word in front (${sh}${sh>=4?" of 4":""})`:"Add a word in front";b.disabled=sh>=4}});
+  $("t5i").innerHTML=`Add words in front: orange and ${sent[1]} <b>both</b> move later. Does their match change?`;
+  $("t5g").innerHTML=`<div class="pwr">${ws.map((w,i)=>`<span class="pw${i===qs?" po":i===ks?" pk":""}"${i===ks?` style="--c:${KC(sent[1])}"`:""}>${w}<i>${i}</i></span>`).join("")}<span class="pw">___<i>&nbsp;</i></span></div><div>still <b>1 apart</b> · angle between <b>${gap}°</b> · match <b>${fmt(dot(rq,rk))}</b></div><div style="color:var(--mut)">${sh?`Turned +${qs*30}° and +${ks*30}°, yet the same match!`:"The real sentence."}</div>`}}
+function rTrain(){if(!$("stN"))return;const ex=exam();$("stN").textContent=S.seen;$("stA").textContent=`${ex.ok}/8`;$("stL").textContent=fmt(ex.L);{const F=forward(S.P,["we","ate","orange","cake"]),a=F.pos[2].a;$("lsn").innerHTML=["we","ate","orange"].map((w,i)=>`<div><span style="color:${KC(w)};font-weight:800">${w}</span> <b>${Math.round(a[i]*100)}%</b><i style="width:${Math.max(a[i]*100,2)}%;background:${KC(w)}"></i></div>`).join("")+(S.seen&&S.a0?`<div class="lsn0">At the very start: ${S.a0.map(x=>Math.round(x*100)+"%").join(" · ")}${S.seen===1?" (1 sentence was read on Step 11)":""}</div>`:"")}$("bias").checked=S.bias;drawCurve($("crv"));drawMap($("mapIn"),{trails:true,words:["we","ate","baked","wore","painted","orange"]});drawMap($("mapOut"),{trails:true,cards:true,words:NOUNS.concat(["orange"])})}
+function rExam(){if(!$("exC"))return;$("exC").innerHTML=["ate","baked","wore","painted"].map(w=>`<button class="chip${w===S.exV?" on":""}" data-act="exv" data-v="${w}">${w}</button>`).join("");
+ $("exL").innerHTML=[[1,"we ___"],[2,"we "+S.exV+" ___"],[3,"we "+S.exV+" orange ___"]].map(([n,l])=>`<button class="${n===S.exL?"on":""}" data-act="exl" data-v="${n}">${l}</button>`).join("");
+ const toks=["we",S.exV,"orange"].slice(0,S.exL),F=forward(S.P,toks),po=F.pos[toks.length-1],rank=po.p.map((p,i)=>[VOCAB[i],p]).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ $("exS").innerHTML=words(toks)+` <span style="color:var(--mut)">___</span>`;
+ $("exB").innerHTML=rank.map(([w,p])=>`<span style="color:${KC(w)}">${w}</span><div><div class="b" style="width:${(p*100).toFixed(1)}%;background:${KC(w)}"></div></div><span>${pct(p)}</span>`).join("");
+ $("exA").innerHTML=toks.map((w,i)=>`<span style="color:${KC(w)}">${w}</span><div><div class="b" style="width:${(po.a[i]*100).toFixed(1)}%"></div></div><span>${pct(po.a[i])}</span>`).join("");
+ const ex=exam(),food=GROUP[S.exV]==="food",want=food?"cake or slices":"shirts or hats",grp=po.p.reduce((t,p,i)=>t+(GROUP[VOCAB[i]]===GROUP[S.exV]?p:0),0),more=` <a data-go="practice" style="font-weight:800;color:var(--worker);text-decoration:underline;cursor:pointer">Train more</a> so the words can separate.`;
+ let w;if(S.exL===3){const peek=po.a[1],most=peek>=Math.max(...po.a);w=grp>.5?`<b style="color:var(--coach)">Right!</b> ${pct(grp)} on ${want}. It looks back at “${S.exV}” (${pct(peek)}).`:`<b style="color:var(--red)">Not learned yet:</b> only ${pct(grp)} on ${want}.`+more}
+ else if(S.exL===2){const top=po.p.indexOf(Math.max(...po.p));w=VOCAB[top]==="orange"?"Every verb in the storybook is followed by “orange”, so this one is easy.":`<b style="color:var(--red)">Not learned yet:</b> “orange” should come next.`+more}
+ else w="Four verbs are equally common after “we”, so the room spreads its guess."+(ex.ok<8?" <b>Still learning.</b>"+more:"");
+ $("exW").innerHTML=w}
+function renderAll(){rX();rApl();rIntro();rMLP();apRender();rTok();rDial();rRule();rSlow();rTrain();rExam()}
+
+const SENT=[{t:"I ate an orange",w:["I","ate","an","orange"],b:["I"," ate"," an"," orange"],s:["▁I","▁ate","▁an","▁orange"]},{t:"the unpeeled oranges",w:["the","unpeeled","oranges"],b:["the"," un","pe","eled"," oranges"],s:["▁the","▁un","peel","ed","▁orange","s"]},{t:"orangey sunsets",w:["orangey","sunsets"],b:["or","angey"," sun","sets"],s:["▁orange","y","▁sun","set","s"]}];
+const TKZ=[["w","Whole words"],["b","BPE-style"],["s","SentencePiece-style"]];
+const TNOTE={w:"Cut at every space.",b:"Common letter-chunks; the space rides along (␣).",s:"Marks each word start with ▁; rare words break into familiar bits."};
+const hid=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))%49000;return 1000+h};
+function rTok(){if(!$("tkSent"))return;$("tkSent").innerHTML=SENT.map((s,i)=>`<button class="${i===S.sent0?"on":""}" data-act="sent" data-v="${i}">${esc(s.t)}</button>`).join("");
+ const s=SENT[S.sent0],chips=(arr,k)=>arr.map(t=>`<span class="tk"><b>${esc(t.replace(/^ /,"␣"))}</b><small>#${hid(k+t)}</small></span>`).join("");
+ $("tkOut").innerHTML=chips(s.w,"w");$("tkNote").textContent=`${s.w.length} pieces, each with its own dictionary number. Our room cuts at spaces; real models cut smarter (tap Tell me more).`;
+ if($("tkM")){$("tkM").innerHTML=TKZ.map(([k,l])=>`<button class="${k===S.tkz?"on":""}" data-act="tkz" data-v="${k}">${l}</button>`).join("");$("tkOut2").innerHTML=chips(s[S.tkz],S.tkz);$("tkNote2").textContent=`${s[S.tkz].length} pieces. ${TNOTE[S.tkz]}`}}
+function drawClocks(po){const el=$("clk");if(!el)return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const sp=[["fast",90],["medium",30],["slow",6]],R=Math.min(H/2-18,W/8);
+ el.innerHTML=`<svg role="img" aria-label="Three clocks at different speeds">`+sp.map(([n,d],i)=>{const cx=W*(i*2+1)/6,cy=R+4,a=(d*po)*Math.PI/180,x=cx+R*.85*Math.sin(a),y=cy-R*.85*Math.cos(a);return`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><line class="spin" style="transform-origin:${cx}px ${cy}px" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--orange)" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/><text x="${cx}" y="${cy+R+16}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${n}</text><text x="${cx}" y="${cy+R+31}" text-anchor="middle" font-size="12" fill="var(--mut)">${d}° a click</text>`}).join("")+`</svg>`}
+function rDial(){if($("po2")){const v=+$("po2").value;$("po2V").textContent=v;drawClocks(v)}}
+function turnDial(o){const c=60,r=46,rad=a=>a*Math.PI/180,pt=(a,R)=>[c+R*Math.cos(rad(a)),c-R*Math.sin(rad(a))];const[bx,by]=pt(o.from,r);
+ let arc="";if(o.turn){const[s1,s2]=pt(o.from,30),[e1,e2]=pt(o.from+o.turn,30);arc=`<path d="M${s1} ${s2} A30 30 0 0 0 ${e1} ${e2}" fill="none" stroke="var(--blend)" stroke-width="4" stroke-linecap="round"/>`}
+ return`<figure class="td"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(o.t)}: turned ${o.turn} degrees"><circle cx="${c}" cy="${c}" r="54" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><line x1="${c-54}" y1="${c}" x2="${c+54}" y2="${c}" stroke="var(--line)"/><line x1="${c}" y1="${c-54}" x2="${c}" y2="${c+54}" stroke="var(--line)"/><line x1="${c}" y1="${c}" x2="${bx}" y2="${by}" stroke="${o.col}" stroke-width="4" stroke-dasharray="6 5" opacity=".5" stroke-linecap="round"/>${arc}<g class="spin" style="transform:rotate(${-o.turn}deg);transform-origin:${c}px ${c}px"><line x1="${c}" y1="${c}" x2="${bx}" y2="${by}" stroke="${o.col}" stroke-width="5" stroke-linecap="round"/><circle cx="${bx}" cy="${by}" r="5" fill="${o.col}"/></g><circle cx="${c}" cy="${c}" r="4" fill="var(--ink)"/></svg><figcaption><b style="color:${o.col}">${esc(o.t)}</b><br>position ${o.p}: <b style="color:var(--blend)">${o.turn?"+"+o.turn+"°":"no turn"}</b></figcaption></figure>`}
+/* ---------- the book ---------- */
+const book=$("book"),stage=$("stage");let spread=false,leaves=[],cur=0,pw=400;
+const pagesPer=()=>spread?2:1,nLeaves=()=>spread?N/2:N;
+function sizes(){const vw=innerWidth,vh=innerHeight;spread=vw>=900&&vh>=560;
+ if(spread){pw=Math.floor(Math.min((vw-60)/2,500));var ph=Math.floor(Math.min(vh-90,pw*1.42,720))}else{pw=Math.floor(Math.min(vw-20,480));var ph=Math.floor(Math.min(vh-86,780))}
+ const rs=document.documentElement.style;rs.setProperty("--pw",pw+"px");rs.setProperty("--ph",ph+"px");rs.setProperty("--bw",(spread?pw*2:pw)+"px");rs.setProperty("--lx",(spread?pw:0)+"px");
+ book.className="book "+(spread?"spread":"single")}
+function face(p,side){if(p==null||p>=N)return`<div class="face ${side}"></div>`;const pg=PAGES[p];return`<div class="face ${side} ${pg.cls||""}" data-p="${p}">${pg.h}${pg.cls?"":`<div class="pno">${p}</div><button class="padbtn" data-act="pad" aria-label="Send a correction or idea about this page" title="Send a correction or idea"><svg viewBox="0 0 40 40" aria-hidden="true"><g class="padsp"><path d="M33 4l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#ffb3c7"/></g><rect x="6" y="7" width="26" height="29" rx="6" fill="#ffe066" stroke="#d9a400" stroke-width="1.6"/><path d="M6 13 v-0.5 a6 6 0 0 1 6-6 h14 a6 6 0 0 1 6 6 v0.5z" fill="#ffc533" stroke="#d9a400" stroke-width="1.6"/><circle cx="13" cy="10" r="1.6" fill="#a07400"/><circle cx="19" cy="10" r="1.6" fill="#a07400"/><circle cx="25" cy="10" r="1.6" fill="#a07400"/><path d="M11 18h16" stroke="#e0b400" stroke-width="1.4" stroke-linecap="round"/><g class="padeye"><ellipse cx="14.5" cy="24" rx="2" ry="2.4" fill="#3b2a00"/><ellipse cx="23.5" cy="24" rx="2" ry="2.4" fill="#3b2a00"/><circle cx="15.2" cy="23.2" r=".7" fill="#fff"/><circle cx="24.2" cy="23.2" r=".7" fill="#fff"/></g><ellipse cx="11.5" cy="28.4" rx="2.1" ry="1.3" fill="#ff9eb5" opacity=".8"/><ellipse cx="26.5" cy="28.4" rx="2.1" ry="1.3" fill="#ff9eb5" opacity=".8"/><path d="M16.5 28.2 q2.5 2.4 5 0" stroke="#3b2a00" stroke-width="1.3" fill="none" stroke-linecap="round"/><g transform="rotate(35 34 26)"><rect x="32" y="16" width="4" height="15" rx="1" fill="#7cc4ff" stroke="#3a7fc0" stroke-width="1"/><path d="M32 31 l2 3.2 2-3.2z" fill="#f4d3a1" stroke="#3a7fc0" stroke-width=".8"/><rect x="32" y="15" width="4" height="2.4" rx="1" fill="#ff8fab"/></g></svg></button>`}</div>`}
+function build(keepPage){sizes();const n=nLeaves();let h="";for(let i=0;i<n;i++){const f=spread?2*i:i,b=spread?2*i+1:null;h+=`<div class="leaf" data-i="${i}">${face(f,"front")}${face(b,"back")}</div>`}
+ stage.innerHTML=h;leaves=[...stage.children];stage.querySelectorAll('.pg>.flap').forEach(f=>f.closest('.face').appendChild(f));cur=spread?Math.round((keepPage+(keepPage%2?1:0))/2):keepPage;cur=Math.max(0,Math.min(n,cur));
+ layout(true);$("jump").innerHTML=PAGES.map((p,i)=>`<option value="${i}">${i===0?"Cover":i===N-1?"Back cover":"Page "+i+" · "+p.t}</option>`).join("");
+ requestAnimationFrame(()=>{renderAll();afterTurn()})}
+function visible(){if(spread)return[2*cur-1,2*cur].filter(p=>p>=0&&p<N);return[Math.min(cur,N-1)]}
+function layout(instant){const n=leaves.length;leaves.forEach((L,i)=>{if(instant)L.style.transition="none";L.classList.toggle("flipped",i<cur);L.classList.toggle("cur-leaf",!spread&&i===cur);L.style.zIndex=i<cur?i+1:n-i+1;if(instant){void L.offsetWidth;L.style.transition=""}});
+ stage.style.transform=spread?(cur===0?`translateX(${-pw/2}px)`:cur===n?`translateX(${pw/2}px)`:"none"):"none";$("stack").style.display=spread&&cur>0&&cur<n?"block":"none";
+ const v=visible();$("pnum").textContent=v.length===2?`pages ${v[0]}–${v[1]}`:v[0]===0?"cover":v[0]===N-1?"back cover":`page ${v[0]}`;$("prev").disabled=cur===0;$("next").disabled=cur===n;$("jump").value=v[v.length-1]}
+function afterTurn(){const v=visible();if(v.includes(IDX.step10)&&!S.nudged){nudge();rSlow();rTrain()}
+ stage.querySelectorAll(".face").forEach(f=>{f.classList.remove("live")});requestAnimationFrame(()=>v.forEach(p=>{const f=stage.querySelector(`.face[data-p="${p}"]`);if(f){void f.offsetWidth;f.classList.add("live")}}));
+ if(v.some(p=>p>=IDX.step1&&p<=IDX.exam)){rSlow();rTrain();rExam()}rMLP();apRender();rApl();rX()}
+function closeFlaps(){mmStopAll();stage.querySelectorAll(".flap.open").forEach(f=>{f.classList.remove("open");const t=f.querySelector(".ftab");t.textContent="Tell me more ▴";t.setAttribute("aria-expanded","false")})}
+let tLayout=null,tAfter=null;
+function turnTo(n){const max=leaves.length;n=Math.max(0,Math.min(max,n));if(n===cur)return;clearTimeout(tLayout);clearTimeout(tAfter);closeFlaps();const dir=n>cur?1:-1;
+ const moving=dir>0?leaves.slice(cur,n):leaves.slice(n,cur);moving.forEach((L,k)=>{L.style.zIndex=max+5+k;L.classList.add("turning");L.style.transitionDelay=(Math.min(k,6)*60)+"ms";setTimeout(()=>{L.classList.remove("turning");L.style.transitionDelay=""},1000+k*60)});
+ cur=n;const n2=leaves.length;leaves.forEach((L,i)=>{L.style.opacity="";L.classList.toggle("flipped",i<cur);L.classList.toggle("cur-leaf",!spread&&i===cur)});stage.style.transform=spread?(cur===0?`translateX(${-pw/2}px)`:cur===n2?`translateX(${pw/2}px)`:"none"):"none";
+ tLayout=setTimeout(()=>layout(false),950);const v=visible();$("pnum").textContent=v.length===2?`pages ${v[0]}–${v[1]}`:v[0]===0?"cover":v[0]===N-1?"back cover":`page ${v[0]}`;$("prev").disabled=cur===0;$("next").disabled=cur===n2;$("jump").value=v[v.length-1];
+ tAfter=setTimeout(afterTurn,500)}
+const FEEDBACK_FORM="https://docs.google.com/forms/d/e/1FAIpQLSemq8OvheD-dtreQyj6SZNI4zTsNRNAksC1uA7lOHamU54KQQ/viewform?usp=pp_url&entry.1993757265=";
+const CMP=(window.claude&&typeof window.claude.use==="function")?window.claude.use("comments").catch(()=>null):Promise.resolve(null);
+async function openFeedback(btn){const f=btn.closest(".face"),p=+f.dataset.p,label=`Page ${p} · ${PAGES[p].t}`;
+ const form=()=>window.open(FEEDBACK_FORM+encodeURIComponent(label),"_blank","noopener");
+ const cm=await Promise.race([CMP,new Promise(r=>setTimeout(()=>r(null),2500))]);
+ if(!cm){form();return}
+ try{const r=await cm.openComposer({element:f.querySelector("h2")||f});if(!r||!r.opened)form()}catch(_){form()}}
+const goPage=p=>turnTo(spread?Math.round((p+(p%2?1:0))/2):p);
+$("prev").onclick=()=>turnTo(cur-1);$("next").onclick=()=>turnTo(cur+1);$("jump").onchange=e=>goPage(+e.target.value);
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select"))return;if(e.key==="ArrowRight")turnTo(cur+1);if(e.key==="ArrowLeft")turnTo(cur-1)});
+
+/* drag, swipe and tap to turn */
+let dg=null;
+book.addEventListener("pointerdown",e=>{if(e.target.closest("button,input,label,select,tr,.chip,.flap,.apdraw"))return;dg={x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId}});
+book.addEventListener("pointermove",e=>{if(!dg||e.pointerId!==dg.id)return;const dx=e.clientX-dg.x0,dy=e.clientY-dg.y0;
+ if(!dg.on){if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy))return;const fwd=dx<0;if(fwd?cur>=leaves.length:cur<=0){dg=null;return}dg.on=true;dg.fwd=fwd;dg.L=fwd?leaves[cur]:leaves[cur-1];dg.L.style.transition="none";dg.L.style.zIndex=leaves.length+9;dg.L.style.opacity=1;try{book.setPointerCapture(e.pointerId)}catch(_){}}
+ const pr=Math.max(0,Math.min(1,Math.abs(dx)/(pw*.9)));dg.pr=pr;dg.L.style.transform=`rotateY(${dg.fwd?-180*pr:-180*(1-pr)}deg)`});
+function endDrag(e){if(!dg)return;const d=dg;dg=null;if(!d.on){const r=book.getBoundingClientRect(),x=e.clientX;if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<8&&!e.target.closest("button,input,label,select,tr,.chip,.fl,.apdraw")){const edge=spread?pw*.2:Math.min(36,pw*.1);if(x>r.right-edge)turnTo(cur+1);else if(x<r.left+edge)turnTo(cur-1)}return}
+ d.L.style.transition="";d.L.style.transform="";d.L.style.opacity="";if(d.pr>.25){turnTo(d.fwd?cur+1:cur-1)}else layout(false)}
+book.addEventListener("pointerup",endDrag);book.addEventListener("pointercancel",e=>{if(dg&&dg.on){dg.L.style.transition="";dg.L.style.transform="";layout(false)}dg=null});
+
+/* page controls (delegated) */
+function trainN(n){for(let i=0;i<n;i++)trainOne(pickSentence(S.r,S.bias));newSentence();renderAll()}
+function trainB(m){for(let i=0;i<m;i++)trainBatch(8);newSentence();renderAll()}
+book.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){const v=g.dataset.go;goPage(IDX[v]!=null?IDX[v]:+v);return}
+ {const fb=e.target.closest('[data-act="t1"],[data-act="t10"],[data-act="t100"],[data-act="b1"],[data-act="b10"],[data-act="reset"],[data-act="home"]');if(fb){const a=fb.dataset.act;fb.classList.add("flash");setTimeout(()=>document.querySelectorAll(`.face [data-act="${a}"]`).forEach(n=>n.classList.remove("flash")),450)}}
+ const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+ if(a==="flap"){const f=b.parentElement,o=!f.classList.contains("open");f.classList.toggle("open",o);b.textContent=o?"Fold away ▾":"Tell me more ▴";b.setAttribute("aria-expanded",o);if(o)requestAnimationFrame(()=>{rDial();rSlow();rIntro();apRender()});return}
+ if(a==="mmt"){mmStop("mmQ");S.mmT=v;rSlow();return}if(a==="mmplay"){mmPlay(v);return}if(a==="mmstep"){mmStop(v);const st=MM[v];if(st&&st.k<st.steps.length){st.k++;mmShow(v)}return}if(a==="mmreplay"){mmStop(v);if(MM[v]){MM[v].k=0;mmShow(v);mmPlay(v)}return}
+ if(a==="pad"){openFeedback(b);return}if(a==="a4"){S.a4=v;rArrows();return}if(a==="back3"){goPage(S.back3??IDX.step4);return}if(a==="see3"){const[T,wi]=v.split(":");const fp=b.closest(".face");S.back3=fp?+fp.dataset.p:IDX.step4;const bl=$("back3");if(bl)bl.textContent=`Back to ${PAGES[S.back3].t.split(" · ")[0]} →`;S.mmT=T;S.mmW=+wi;mmStop("mmQ");goPage(IDX.step3);setTimeout(()=>{const t=stage.querySelector(`.face[data-p="${IDX.step3}"] .ftab`);if(t&&!t.closest(".flap").classList.contains("open"))t.click();setTimeout(()=>mmPlay("mmQ"),500)},1050);return}if(a==="t5sh"){S.t5s=v==="0"?0:Math.min(4,(S.t5s||0)+1);rArrows();return}
+ if(a==="sent"){S.sent0=+v;rTok()}else if(a==="tkz"){S.tkz=v;rTok()}else if(a==="pick"){S.pick=v;rRule()}
+ else if(a==="newsent"){newSentence();rSlow();goPage(IDX.step1)}else if(a==="b1")trainB(1);else if(a==="b10")trainB(10);else if(a==="t1")trainN(1);else if(a==="t10")trainN(10);else if(a==="t100")trainN(100);
+ else if(a==="reset"){reset(1+Math.floor(Math.random()*99999));renderAll()}else if(a==="home"){reset(259);S.bias=false;renderAll()}else if(a==="exv"){S.exV=v;rExam()}else if(a==="exl"){S.exL=+v;rExam()}});
+book.addEventListener("input",e=>{const id=e.target.id;if(id==="po2")rDial();if(id==="t5p"){S.t5p=+e.target.value;rArrows()}});
+book.addEventListener("change",e=>{if(e.target.id==="bias")S.bias=e.target.checked});
+/* ---------- appendix: toy shop ---------- */
+const apMoney=v=>"$"+(Math.round(v*100)/100).toFixed(2),apRelu=v=>Math.max(0,v),apSig=z=>1/(1+Math.exp(-z));
+function apChart(el,o){if(!el)return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const m={l:40,r:10,t:10,b:28};
+ const sx=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(W-m.l-m.r),sy=y=>H-m.b-(y-o.y0)/(o.y1-o.y0)*(H-m.t-m.b),cid="apc"+el.id;
+ let h=`<svg role="img" aria-label="${o.label}"><defs><clipPath id="${cid}"><rect x="${m.l}" y="${m.t-4}" width="${W-m.l-m.r}" height="${H-m.t-m.b+8}"/></clipPath></defs>`;
+ if(o.shade)o.shade.forEach(([a,b,t])=>{h+=`<rect x="${sx(a)}" y="${m.t}" width="${sx(b)-sx(a)}" height="${H-m.t-m.b}" fill="var(--line)" opacity=".8"/><text x="${(sx(a)+sx(b))/2}" y="${m.t+14}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--mut)">${t}</text>`});
+ o.yt.forEach(v=>{h+=`<line x1="${m.l}" y1="${sy(v)}" x2="${W-m.r}" y2="${sy(v)}" stroke="var(--line)"/><text x="${m.l-5}" y="${sy(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${o.yfmt?o.yfmt(v):"$"+v}</text>`});
+ o.xt.forEach(([v,t],i)=>{if(W<360&&o.thin&&i%2)return;h+=`<text x="${sx(v)}" y="${H-m.b+15}" text-anchor="middle" font-size="11" fill="var(--mut)">${t}</text>`});
+ h+=`<text x="${W-m.r}" y="${H-3}" text-anchor="end" font-size="11" font-weight="800" fill="var(--mut)">${o.xlab}</text>`;
+ const path=(f,a=o.x0,b=o.x1,n=o.steps||160)=>{let d="";for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;let y=f(x);y=Math.max(o.y0-(o.y1-o.y0),Math.min(o.y1+(o.y1-o.y0),y));d+=(i?"L":"M")+sx(x).toFixed(1)+" "+sy(y).toFixed(1)}return d};
+ h+=`<g clip-path="url(#${cid})">`;
+ if(o.zero)h+=`<line x1="${m.l}" y1="${sy(0)}" x2="${W-m.r}" y2="${sy(0)}" stroke="var(--mut)" stroke-width="1.5"/>`;
+ (o.pieces||[]).forEach(p=>{h+=`<path d="${path(p.f)}" fill="none" stroke="${p.col||"var(--apv2)"}" stroke-width="${p.w||2}"/>`});
+ if(o.miss&&o.fn)(o.pts||[]).forEach(([x,y])=>{h+=`<line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${sy(o.fn(x))}" stroke="var(--apmiss)" stroke-width="2.5" stroke-dasharray="4 3"/>`});
+ (o.curves||[]).forEach(c=>{h+=`<path d="${path(c.f,c.a,c.b)}" fill="none" stroke="${c.col}" stroke-width="${c.w||3}" ${c.dash?`stroke-dasharray="${c.dash}"`:""} stroke-linecap="round"/>`});
+ h+=`</g>`;
+ (o.pts||[]).forEach(([x,y])=>{h+=`<circle cx="${sx(x)}" cy="${sy(y)}" r="5" fill="var(--worker)" stroke="var(--paper)" stroke-width="2"/>`});
+ (o.marks||[]).forEach(([x,y,t,on])=>{h+=`<circle cx="${sx(x)}" cy="${sy(y)}" r="${on?11:9}" fill="${on?"var(--apv)":"var(--paper)"}" stroke="var(--apv)" stroke-width="2"/><text x="${sx(x)}" y="${sy(y)+4}" text-anchor="middle" font-size="11" font-weight="800" fill="${on?"#fff":"var(--apv)"}">${t}</text>`});
+ if(o.mark){const[x,y,t]=o.mark;h+=`<circle cx="${sx(x)}" cy="${sy(y)}" r="7" fill="none" stroke="var(--apr)" stroke-width="3"/><text x="${sx(x)-10}" y="${sy(y)-10}" text-anchor="end" font-size="12" font-weight="800" fill="var(--apr)" paint-order="stroke" stroke="var(--paper)" stroke-width="4">${t}</text>`}
+ el.innerHTML=h+"</svg>"}
+const apAvg=(pts,f)=>pts.reduce((s,[x,y])=>s+Math.abs(y-f(x)),0)/pts.length;
+function apLs(F,ys){const m=F[0].length,A=[...Array(m)].map(()=>Array(m).fill(0)),b=Array(m).fill(0);
+ F.forEach((r,i)=>{for(let a=0;a<m;a++){b[a]+=r[a]*ys[i];for(let c=0;c<m;c++)A[a][c]+=r[a]*r[c]}});for(let a=0;a<m;a++)A[a][a]+=1e-4;
+ const M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<m;c++){let p=c;for(let r=c+1;r<m;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];for(let r=0;r<m;r++){if(r===c)continue;const k=M[r][c]/(M[c][c]||1e-9);for(let j=c;j<=m;j++)M[r][j]-=k*M[c][j]}}
+ return M.map((r,i)=>r[m]/(r[i]||1e-9))}
+function apFit(xs,ys,N,type,lo,hi){const d=(hi-lo)/(N+1),knots=[...Array(N)].map((_,k)=>lo+d*(k+1)),sh=2.2/d,unit=(x,t)=>type==="s"?apSig(sh*(x-t)):apRelu(x-t);
+ const feats=x=>type==="s"?[1,...knots.map(t=>unit(x,t))]:[1,x,...knots.map(t=>unit(x,t))],w=apLs(xs.map(feats),ys),off=type==="s"?1:2;
+ return{knots,w,off,unit,base:x=>type==="s"?w[0]:w[0]+w[1]*x,f:x=>feats(x).reduce((s,v,i)=>s+v*w[i],0)}}
+const AP={m1:0.15,c1:10,t2:30,k2:0.5,smode:1,type:"h",sel:-1,dtype:"h",stroke:[],drawing:false,timer:null};
+const AP1=[[10,7],[15,9],[20,11.5],[25,13],[30,15.5],[40,19],[50,24],[60,27]];
+const AP2=[[5,15],[10,20],[15,25],[20,30],[25,45],[30,62],[35,78],[40,95]];
+const AP3=[[1,18],[2,16],[3,15],[4,16],[5,17],[6,14],[7,12.5],[8,15],[9,18],[10,19],[11,24],[12,29]],APMON=["J","F","M","A","M","J","J","A","S","O","N","D"];
+const apLsq=pts=>{const n=pts.length,sx=pts.reduce((a,p)=>a+p[0],0),sy=pts.reduce((a,p)=>a+p[1],0),sxx=pts.reduce((a,p)=>a+p[0]*p[0],0),sxy=pts.reduce((a,p)=>a+p[0]*p[1],0);const m=(n*sxy-sx*sy)/(n*sxx-sx*sx);return[m,(sy-m*sx)/n]};
+const[AP2m,AP2c]=apLsq(AP2),apF2=x=>10+x+AP.k2*apRelu(x-AP.t2);
+function apYearFit(){const N=$("ap4n")?+$("ap4n").value:4;return{N,...apFit(AP3.map(p=>p[0]),AP3.map(p=>p[1]),N,AP.type,1,12)}}
+function ap1(){if(!$("ap1"))return;const f=x=>AP.m1*x+AP.c1;$("ap1m").value=AP.m1;$("ap1c").value=AP.c1;$("ap1mv").textContent=apMoney(AP.m1)+"/cm";$("ap1cv").textContent=apMoney(AP.c1);$("ap1e").textContent=apMoney(apAvg(AP1,f));$("ap1g").textContent=apMoney(f(45));
+ apChart($("ap1"),{label:"Plush toy prices by size",x0:0,x1:65,y0:0,y1:32,yt:[0,10,20,30],xt:[[0,"0"],[20,"20"],[40,"40"],[60,"60"]],xlab:"size (cm)",pts:AP1,fn:f,miss:true,curves:[{f,col:"var(--apr)"}],mark:[45,f(45),"45 cm?"]})}
+function ap2(){if(!$("ap2"))return;$("ap2t").value=AP.t2;$("ap2k").value=AP.k2;$("ap2tv").textContent=AP.t2+" km/h";$("ap2kv").textContent="+"+apMoney(AP.k2);$("ap2s").textContent=apMoney(apAvg(AP2,x=>AP2m*x+AP2c));$("ap2e").textContent=apMoney(apAvg(AP2,apF2));
+ apChart($("ap2"),{label:"Racing car prices by top speed",x0:0,x1:45,y0:0,y1:105,yt:[0,50,100],xt:[[0,"0"],[10,"10"],[20,"20"],[30,"30"],[40,"40"]],xlab:"top speed (km/h)",pts:AP2,fn:apF2,miss:true,curves:[{f:x=>AP2m*x+AP2c,col:"var(--mut)",dash:"6 5",w:2},{f:apF2,col:"var(--apv)"}]})}
+function ap3(){if(!$("ap3"))return;const t=+$("ap3t").value,sh=+$("ap3s").value,wd=+$("ap3w").value;$("ap3tv").textContent="month "+t;$("ap3sv").textContent=sh.toFixed(1);$("ap3wv").textContent=wd+" mo";
+ const up=x=>apSig(sh*(x-t)),dn=x=>apSig(sh*(x-t-wd)),f=AP.smode===1?x=>10+10*up(x):x=>10+10*(up(x)-dn(x));$("ap3wrow").style.visibility=AP.smode===2?"visible":"hidden";
+ $("apSmode").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.v===AP.smode));
+ apChart($("ap3"),{label:"A soft switch",x0:0,x1:12,y0:6,y1:24,yt:[10,15,20],xt:[[0,"0"],[3,"3"],[6,"6"],[9,"9"],[12,"12"]],xlab:"month",pieces:AP.smode===2?[{f:x=>10+10*up(x)},{f:x=>20-10*dn(x)}]:[],curves:[{f,col:"var(--apr)",w:4}]})}
+function ap45(){if(!$("ap4"))return;const{N,knots,w,off,unit,base,f}=apYearFit();if(AP.sel>=N)AP.sel=-1;$("ap4nv").textContent=N;$("ap4e").textContent=apMoney(apAvg(AP3,f));
+ $("apType").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===AP.type));if($("ap4cmp")){const mh=apAvg(AP3,apFit(AP3.map(p=>p[0]),AP3.map(p=>p[1]),N,"h",1,12).f),ms=apAvg(AP3,apFit(AP3.map(p=>p[0]),AP3.map(p=>p[1]),N,"s",1,12).f);$("ap4cmp").innerHTML=`<div>${N} neuron${N===1?"":"s"} with <b>hinges</b>: average miss ${apMoney(mh)}</div><div>${N} neuron${N===1?"":"s"} with <b>S-curves</b>: average miss ${apMoney(ms)}</div><div style="color:var(--mut)">${N===0?"No neurons: hinges still get one straight line, S-curves only a flat guess.":Math.abs(mh-ms)<0.05?"About the same.":(mh<ms?"Hinges":"S-curves")+" fit this curve a little better with this many neurons."}</div>`}
+ apChart($("ap4"),{label:"A plush toy's price through the year",x0:.5,x1:12.5,y0:8,y1:32,yt:[10,20,30],xt:APMON.map((t,i)=>[i+1,t]),thin:1,xlab:"month",pts:AP3,curves:[{f,col:"var(--apr)"}],marks:knots.map((t,k)=>[t,f(t),k+1,k===AP.sel])});
+ if(!$("ap5"))return;
+ $("apSel").innerHTML=N?`<span class="small" style="align-self:center">Tap a neuron:</span>`+knots.map((_,k)=>`<button class="chip${k===AP.sel?" on":""}" data-act="apsel" data-v="${k}">${k+1}</button>`).join(""):`<span class="small">Add neurons on page A4 to see their pieces.</span>`;
+ const pc=knots.map((t,k)=>x=>w[off+k]*unit(x,t));let lo=0,hi=0;pc.forEach(p=>{for(let x=1;x<=12;x+=.25){const v=p(x);lo=Math.min(lo,v);hi=Math.max(hi,v)}});const pad=Math.max(2,(hi-lo)*.1);lo-=pad;hi+=pad;
+ const tick=Math.max(5,Math.ceil((hi-lo)/4/5)*5),yt=[];for(let v=Math.ceil(lo/tick)*tick;v<=hi;v+=tick)yt.push(v);
+ apChart($("ap5"),{label:"Each neuron's piece, from $0",x0:.5,x1:12.5,y0:lo,y1:hi,yt,yfmt:v=>(v<0?"−$":"$")+Math.abs(v),xt:APMON.map((t,i)=>[i+1,t]),thin:1,xlab:"month",zero:1,
+  pieces:pc.map((f,k)=>({f,col:AP.sel<0?"var(--apv)":k===AP.sel?"var(--apv)":"var(--apv2)",w:k===AP.sel?4:2})),marks:knots.map((t,k)=>[t,0,k+1,k===AP.sel])});
+ const sm=k=>APMON[Math.min(11,Math.ceil(knots[k])-1)],per=w[off+0];
+ $("ap5t").innerHTML=AP.sel<0?(N?`Every neuron is flat until its own month. Tap a number to follow one.`:``):AP.type==="s"?`<b>Neuron ${AP.sel+1}</b> switches on softly around month ${knots[AP.sel].toFixed(1)} and then ${w[off+AP.sel]>=0?"adds":"takes away"} about <b>${apMoney(Math.abs(w[off+AP.sel]))}</b>.`:`<b>Neuron ${AP.sel+1}</b> is off until month ${knots[AP.sel].toFixed(1)}, then ${w[off+AP.sel]>=0?"adds":"takes away"} <b>${apMoney(Math.abs(w[off+AP.sel]))}</b> more every month after that.`;
+ $("ap5b").innerHTML=AP.type==="s"?`The plain part here is a flat ${apMoney(w[0])}, then every piece is added on top.`:`The plain straight line starts at ${apMoney(w[0])} and changes by ${(w[1]<0?"−":"+")+apMoney(Math.abs(w[1]))} a month. Every piece is added on top of it.`}
+const AP_SH={mount:x=>3+2.2*Math.sin(x*1.3)+1.4*Math.sin(x*3.1+1)+(x>6&&x<7.5?2.5:0),wave:x=>5+3.5*Math.sin(x*1.5),stairs:x=>1+Math.floor(x/2)*1.8};
+function apShape(k){AP.stroke=k==="clear"?[]:[...Array(201)].map((_,i)=>{const x=10*i/200;return[x,Math.max(0,Math.min(10,AP_SH[k](x)))]});ap6()}
+function ap6(){const el=$("apD");if(!el)return;const W=el.clientWidth,H=el.clientHeight;if(!W)return;const N=+$("apDn").value;$("apDnv").textContent=N;$("apDType").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===AP.dtype));
+ const X0=-3,X1=13,Y0=-3,Y1=13,sx=x=>(x-X0)/(X1-X0)*W,sy=y=>H-(y-Y0)/(Y1-Y0)*H;
+ const bins=Array(101).fill(0).map(()=>[]);AP.stroke.forEach(([x,y])=>{const i=Math.round(x*10);if(i>=0&&i<=100)bins[i].push(y)});const xs=[],ys=[];bins.forEach((b,i)=>{if(b.length){xs.push(i/10);ys.push(b.reduce((a,c)=>a+c,0)/b.length)}});
+ const ok=xs.length>3,lo=ok?Math.min(...xs):0,hi=ok?Math.max(...xs):10;
+ let h=`<svg role="img" aria-label="Your drawing and the network's copy"><rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="var(--paper)"/><rect x="0" y="0" width="${sx(lo)}" height="${H}" fill="var(--line)" opacity=".8"/><rect x="${sx(hi)}" y="0" width="${W-sx(hi)}" height="${H}" fill="var(--line)" opacity=".8"/><rect x="${sx(0)}" y="${sy(10)}" width="${sx(10)-sx(0)}" height="${sy(0)-sy(10)}" fill="none" stroke="var(--mut)" stroke-dasharray="5 5"/>`;
+ if(!AP.stroke.length)h+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="15" font-weight="800" fill="var(--mut)">Draw left to right in the box</text>`;
+ if(AP.stroke.length>1)h+=`<polyline points="${AP.stroke.map(([x,y])=>sx(x)+","+sy(y)).join(" ")}" fill="none" stroke="var(--worker)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+ if(ok&&!AP.drawing){const fit=apFit(xs,ys,N,AP.dtype,lo,hi);let d="";for(let i=0;i<=200;i++){const x=X0+(X1-X0)*i/200,y=Math.max(Y0-20,Math.min(Y1+20,fit.f(x)));d+=(i?"L":"M")+sx(x).toFixed(1)+" "+sy(y).toFixed(1)}
+  h+=`<clipPath id="apDc"><rect width="${W}" height="${H}"/></clipPath><path d="${d}" fill="none" stroke="var(--apr)" stroke-width="3" clip-path="url(#apDc)"/>`;$("apDe").textContent=`Average miss inside your drawing: ${(ys.reduce((a,y,i)=>a+Math.abs(y-fit.f(xs[i])),0)/ys.length).toFixed(2)}. Blue = your drawing, red = the network's copy.`}
+ else $("apDe").textContent="";
+ if(sx(lo)>70)h+=`<text x="${sx(lo)/2}" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="var(--mut)">never seen</text>`;if(W-sx(hi)>70)h+=`<text x="${(sx(hi)+W)/2}" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="var(--mut)">never seen</text>`;
+ el.innerHTML=h+"</svg>"}
+function ap7(){if(!$("ap7"))return;const{f}=apYearFit();apChart($("ap7"),{label:"Guesses for next year",x0:.5,x1:18.5,y0:0,y1:45,yt:[0,20,40],xt:[[1,"J"],[4,"A"],[7,"J"],[10,"O"],[13,"J"],[16,"A"]],xlab:"month",shade:[[12.5,18.5,"never seen"]],pts:AP3,curves:[{f,col:"var(--apr)",a:.5,b:18.5}]})}
+const apTent=x=>2*apRelu(x)-4*apRelu(x-0.5);
+function ap8(){if(!$("ap8"))return;const k=+$("ap8l").value;$("ap8lv").textContent=k;$("ap8n").textContent=2*k;$("ap8p").textContent=2**k;$("ap8w").textContent=(2**k-1);
+ apChart($("ap8"),{label:`Zigzag from ${k} folding layers`,x0:0,x1:1,y0:-.05,y1:1.08,yt:[0,1],yfmt:v=>v,xt:[[0,"0"],[.5,"½"],[1,"1"]],xlab:"input",steps:2000,curves:[{f:x=>{let v=x;for(let i=0;i<k;i++)v=apTent(Math.max(0,Math.min(1,v)));return v},col:"var(--apv)"}]})}
+function ap9(){const el=$("ap9");if(!el)return;const W=el.clientWidth,H=el.clientHeight;if(!W)return;const ins=["size","speed","brand"],hid=4,iy=i=>34+(H-68)*i/2,hy=i=>22+(H-56)*i/3,ix=50,hx=W/2,ox=W-46;
+ let h=`<svg role="img" aria-label="Three inputs, four neurons, one price">`;
+ ins.forEach((_,i)=>{for(let j=0;j<hid;j++)h+=`<line x1="${ix+30}" y1="${iy(i)}" x2="${hx-12}" y2="${hy(j)}" stroke="var(--apr)" stroke-opacity=".45" stroke-width="2"/>`});
+ for(let j=0;j<hid;j++)h+=`<line x1="${hx+12}" y1="${hy(j)}" x2="${ox-28}" y2="${H/2-8}" stroke="var(--apr)" stroke-opacity=".45" stroke-width="2"/>`;
+ ins.forEach((t,i)=>{h+=`<rect x="${ix-32}" y="${iy(i)-15}" width="64" height="30" rx="8" fill="light-dark(#dbe9ff,#1d2d4a)"/><text x="${ix}" y="${iy(i)+5}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${t}</text>`});
+ for(let j=0;j<hid;j++)h+=`<circle cx="${hx}" cy="${hy(j)}" r="12" fill="light-dark(#ece6ff,#2f2650)" stroke="var(--apv)" stroke-width="2"/>`;
+ h+=`<rect x="${ox-28}" y="${H/2-23}" width="56" height="30" rx="8" fill="light-dark(#ffe3e5,#4a1c22)"/><text x="${ox}" y="${H/2-3}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">price</text><text x="${(ix+hx)/2}" y="${H-4}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--apr)">12 m's = a 4×3 matrix W</text>`;
+ el.innerHTML=h+"</svg>"}
+const apSkyF=x=>{let h=1;if(x>.5&&x<1.6)h=4;if(x>1.9&&x<2.8)h=6.5;if(x>2.8&&x<3.4)h=3;if(x>3.6&&x<5.4){const r=.9,c=4.5;h=3+Math.sqrt(Math.max(0,r*r-(x-c)**2))*3.2}if(x>5.7&&x<6.5)h=5;if(x>6.8&&x<7.6)h=2.5+(x>7.1&&x<7.3?0:0)+Math.max(0,5.5-Math.abs(x-7.2)*14);if(x>7.9&&x<9.2)h=4.2;if(x>9.4&&x<9.8)h=2.2;return h};
+function apSky(){const el=$("apSky");if(!el)return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const N=+$("apSkyN").value,S=+$("apSkyS").value;$("apSkyNv").textContent=N;$("apSkySv").textContent=S;
+ const X0=0,X1=10,Y0=0,Y1=9,sx=x=>(x-X0)/(X1-X0)*W,sy=y=>H-6-(y-Y0)/(Y1-Y0)*(H-12),bw=(X1-X0)/N,sh=S/bw;
+ const towers=[...Array(N)].map((_,k)=>{const a=X0+k*bw,b=a+bw;let h=0;for(let i=0;i<20;i++)h+=apSkyF(a+bw*(i+.5)/20);return{a,b,h:h/20}});
+ const tw=(t,x)=>t.h*(apSig(sh*(x-t.a))-apSig(sh*(x-t.b))),sum=x=>towers.reduce((s,t)=>s+tw(t,x),0);
+ const path=(f,n=500)=>{let d="";for(let i=0;i<=n;i++){const x=X0+(X1-X0)*i/n;d+=(i?"L":"M")+sx(x).toFixed(1)+" "+sy(f(x)).toFixed(1)}return d};
+ let h=`<svg role="img" aria-label="Towers copying a city skyline"><rect width="${W}" height="${H}" rx="10" fill="light-dark(#eef4ff,#1c2234)"/>`;
+ towers.forEach((t,k)=>{h+=`<path d="${path(x=>tw(t,x),160)} L${sx(X1)} ${sy(0)} L${sx(X0)} ${sy(0)}Z" fill="${k%2?"var(--apv2)":"light-dark(#e2d9fd,#3d3168)"}" opacity=".85"/>`});
+ h+=`<path d="${path(apSkyF,800)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><path d="${path(sum,800)}" fill="none" stroke="var(--apr)" stroke-width="2.5"/>`;
+ el.innerHTML=h+"</svg>";let e=0;for(let i=0;i<400;i++){const x=X0+(X1-X0)*(i+.5)/400;e+=Math.abs(sum(x)-apSkyF(x))}$("apSkyE").textContent=`${N} towers · average gap from the skyline: ${(e/400).toFixed(2)} floors`}
+function apRender(){apSky();ap1();ap2();ap3();ap45();ap6();ap7();ap8();ap9()}
+book.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+ if(a==="ap1learn"){clearInterval(AP.timer);let k=0;const st=()=>{let gm=0,gc=0;AP1.forEach(([x,y])=>{const u=x/10,er=AP.m1*10*u+AP.c1-y;gm+=er*u;gc+=er});const M=AP.m1*10-0.05*gm/AP1.length;AP.c1-=0.05*gc/AP1.length;AP.m1=M/10};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){for(let i=0;i<600;i++)st();ap1();return}AP.timer=setInterval(()=>{for(let i=0;i<4;i++)st();ap1();if(++k>=140){clearInterval(AP.timer);AP.timer=null}},30)}
+ else if(a==="ap1reset"){clearInterval(AP.timer);AP.m1=0.15;AP.c1=10;ap1()}
+ else if(a==="ap2fit"){let best=[1e9,AP.t2,AP.k2];for(let t=5;t<=35;t++)for(let k=0;k<=4;k+=0.05){const er=apAvg(AP2,x=>10+x+k*apRelu(x-t));if(er<best[0])best=[er,t,+k.toFixed(2)]}const[,tt,kk]=best,t0=AP.t2,k0=AP.k2;let i=0;const go=()=>{i++;const q=Math.min(1,i/25);AP.t2=Math.round(t0+(tt-t0)*q);AP.k2=+(k0+(kk-k0)*q).toFixed(2);ap2();if(q<1)requestAnimationFrame(go)};go()}
+ else if(a==="apsmode"){AP.smode=+v;ap3()}else if(a==="aptype"){AP.type=v;AP.sel=-1;ap45();ap7()}else if(a==="apsel"){AP.sel=AP.sel===+v?-1:+v;ap45()}
+ else if(a==="apdtype"){AP.dtype=v;ap6()}else if(a==="apshape")apShape(v)});
+book.addEventListener("input",e=>{const id=e.target.id;if(!id||!id.startsWith("ap"))return;
+ if(id==="ap1m"){AP.m1=+e.target.value;ap1()}else if(id==="ap1c"){AP.c1=+e.target.value;ap1()}else if(id==="ap2t"){AP.t2=+e.target.value;ap2()}else if(id==="ap2k"){AP.k2=+e.target.value;ap2()}
+ else if(id.startsWith("ap3"))ap3();else if(id.startsWith("apSky"))apSky();else if(id==="ap4n"){ap45();ap7()}else if(id==="apDn")ap6();else if(id==="ap8l")ap8()});
+{const toData=(el,e)=>{const r=el.getBoundingClientRect();return[-3+(e.clientX-r.left)/r.width*16,-3+(1-(e.clientY-r.top)/r.height)*16]};
+ book.addEventListener("pointerdown",e=>{const el=e.target.closest("#apD");if(!el)return;AP.drawing=true;AP.stroke=[];try{el.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=toData(el,e);if(x>=0&&x<=10)AP.stroke.push([x,Math.max(0,Math.min(10,y))]);ap6()});
+ book.addEventListener("pointermove",e=>{if(!AP.drawing)return;const el=$("apD");if(!el)return;const[x,y]=toData(el,e);if(x>=0&&x<=10){AP.stroke.push([x,Math.max(0,Math.min(10,y))]);ap6()}});
+ const end=()=>{if(AP.drawing){AP.drawing=false;ap6()}};book.addEventListener("pointerup",end);book.addEventListener("pointercancel",end)}
+apShape("mount");
+
+/* ---------- apples preamble ---------- */
+const RL={};function rlReset(){Object.assign(RL,{g:2,h:[6],base:-3,sig:.6,seed:12345,last:null})}rlReset();
+const rlRnd=()=>{RL.seed=(RL.seed*16807)%2147483647;return(RL.seed-1)/2147483646},rlGauss=()=>Math.sqrt(-2*Math.log(rlRnd()+1e-9))*Math.cos(2*Math.PI*rlRnd());
+const rlDone=()=>Math.abs(3*RL.g-9)<.005;
+function rlStep(){if(rlDone())return;const t=Math.round((RL.g+RL.sig*rlGauss())*100)/100,r=-Math.round(Math.abs(3*t-9)*100)/100,keep=r>RL.base;if(keep)RL.g=t;RL.base=.4*RL.base+.6*r;RL.sig=Math.max(.01,RL.sig*.93);RL.h.push(3*RL.g);RL.last={t,r,keep}}
+function rRL(){const el=$("rlc");if(!el)return;const L=RL.last;
+ $("rln").innerHTML=(L?`<div>Tried <b>${apMoney(L.t)}</b> an apple → 3 apples = ${apMoney(3*L.t)} → score <b>${L.r===0?"0.00":"−"+Math.abs(L.r).toFixed(2)}</b>${L.r===0?" (perfect!)":""}: ${L.keep?`<b style="color:var(--up)">better than usual, keep</b>`:`<b style="color:var(--red)">worse than usual, drop</b>`}</div>`:`<div>Starting guess: ${apMoney(2)} an apple. Tap <b>Try and score</b>.</div>`)+(rlDone()?`<div><b style="color:var(--up)">Found it!</b> ${apMoney(RL.g)} an apple, exactly $9.00, a perfect score, in ${RL.h.length-1} rounds. Press <b>Reset</b> to watch again.</div>`:`<div>Now: ${apMoney(RL.g)} an apple · 3 apples = <b>${apMoney(3*RL.g)}</b> · round ${RL.h.length-1}</div>`);
+ document.querySelectorAll('[data-act="rl1"],[data-act="rl10"]').forEach(b=>b.disabled=rlDone());
+ const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const n=Math.max(RL.h.length,15),l=34,r=8,t=10,b=18,sx=i=>l+i/(n-1)*(W-l-r),lo=5,hi=11,sy=v=>H-b-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(H-t-b);
+ const nud=[6];{let g=2;for(let i=1;i<n;i++){g+=.09*(9-3*g);nud.push(3*g)}}
+ let h=`<svg role="img" aria-label="Total for 3 apples over rounds"><rect width="${W}" height="${H}" rx="10" fill="light-dark(#fff8ea,#262130)"/>`;
+ [6,8,10].forEach(v=>h+=`<text x="${l-5}" y="${sy(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">$${v}</text>`);
+ h+=`<line x1="${l}" y1="${sy(9)}" x2="${W-r}" y2="${sy(9)}" stroke="var(--coach)" stroke-width="2"/><text x="${W-r-4}" y="${sy(9)-5}" text-anchor="end" font-size="11" font-weight="800" fill="var(--coach)">$9</text>`;
+ h+=`<polyline points="${nud.map((v,i)=>sx(i)+","+sy(v)).join(" ")}" fill="none" stroke="var(--worker)" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/>`;
+ h+=`<polyline points="${RL.h.map((v,i)=>sx(i)+","+sy(v)).join(" ")}" fill="none" stroke="var(--fruit)" stroke-width="3"/><circle cx="${sx(RL.h.length-1)}" cy="${sy(RL.h[RL.h.length-1])}" r="5" fill="var(--fruit)"/>`;
+ h+=`<text x="${W-r}" y="${H-4}" text-anchor="end" font-size="11" fill="var(--mut)">rounds</text>`;el.innerHTML=h+"</svg>"}
+const APL={g:2,hist:[],pa:1,pb:2.5,trail:[],k:0,timer:null},APR=[[3,2,11],[1,4,7]];
+function rApl(){rAplTG();rRL();if(!$("apl1g"))return;const g=APL.g,t=3*g,miss=t-9;$("apl1g").value=g;$("apl1gv").textContent=apMoney(g);
+ $("apl1now").innerHTML=`<div>3 × ${apMoney(g)} = <b>${apMoney(t)}</b> · receipt says $9.00</div><div>miss: <b style="color:var(--red)">${Math.abs(miss)<.005?"none, exactly right!":apMoney(Math.abs(miss))+(miss<0?" too low → nudge up":" too high → nudge down")}</b></div>`;
+ {const el=$("apl1c");const W=el.clientWidth,H=el.clientHeight;if(W&&H){const pts=[...APL.hist.map(h=>3*h),3*APL.g],n=Math.max(pts.length,12),l=34,r=8,t=10,b=18,lo=Math.min(5,...pts)-.3,hi=Math.max(10,...pts)+.3,sx=i=>l+i/(n-1)*(W-l-r),sy=v=>H-b-(v-lo)/(hi-lo)*(H-t-b);
+  let h=`<svg role="img" aria-label="The total for 3 apples after each nudge"><rect width="${W}" height="${H}" rx="10" fill="light-dark(#fff8ea,#262130)"/>`;
+  [6,8,10].filter(v=>v>lo&&v<hi).forEach(v=>h+=`<text x="${l-5}" y="${sy(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">$${v}</text>`);
+  h+=`<line x1="${l}" y1="${sy(9)}" x2="${W-r}" y2="${sy(9)}" stroke="var(--coach)" stroke-width="2"/><text x="${W-r-4}" y="${sy(9)-5}" text-anchor="end" font-size="11" font-weight="800" fill="var(--coach)">receipt $9</text>`;
+  if(pts.length>1)h+=`<polyline points="${pts.map((v,i)=>sx(i)+","+sy(v)).join(" ")}" fill="none" stroke="var(--worker)" stroke-width="3"/>`;
+  pts.forEach((v,i)=>h+=`<circle cx="${sx(i)}" cy="${sy(v)}" r="${i===pts.length-1?5:3}" fill="var(--worker)"/>`);
+  h+=pts.length>1?`<text x="${W-r}" y="${H-4}" text-anchor="end" font-size="11" fill="var(--mut)">nudges: ${pts.length-1}</text>`:`<text x="${W/2}" y="${H-24}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--mut)">Press Nudge to see the guesses move</text>`;
+  el.innerHTML=h+"</svg>"}}
+ if(!$("apl2r"))return;const tot=r=>r[0]*APL.pa+r[1]*APL.pb;
+ $("apl2r").innerHTML=`<table class="rt" style="font-size:14px"><tr><td><b>receipt</b></td><td><b>real</b></td><td><b>machine says now</b></td><td><b>miss</b></td></tr>`+APR.map((r,i)=>`<tr${APL.last&&APL.last.i===i?' style="background:light-dark(#fff1dc,#33281a)"':""}><td style="white-space:nowrap"><b>#${i+1}</b> ${r[0]}🍎 + ${r[1]}🍌</td><td>${apMoney(r[2])}</td><td>${apMoney(tot(r))}</td><td>${(e=>Math.abs(e)<.005?"✓":`<span style="color:var(--red);white-space:nowrap">${apMoney(Math.abs(e))} ${e<0?"low":"high"}</span>`)(tot(r)-r[2])}</td></tr>`).join("")+`</table>`;
+ const done=APR.every(r=>Math.abs(tot(r)-r[2])<.02);
+ const L=APL.last,R=L&&APR[L.i],up=d=>`${d>=0?"up":"down"} ${apMoney(Math.abs(d))}`;
+ const said=!APL.k?`<div>Starting guesses. Tap <b>Next receipt</b>.</div>`:L&&!APL.timer?`<div>Just read <b>#${L.i+1}</b>: it said ${apMoney(L.said)}, real ${apMoney(R[2])}${Math.abs(L.err)<.005?", spot on!":` → <b style="color:var(--red)">🍎 ${up(L.dA)}, 🍌 ${up(L.dB)}</b>`}</div>`:`<div>Receipts read: ${APL.k}, taking turns</div>`;
+ $("apl2use").innerHTML=said+`<div>Prices now: 🍎 ${apMoney(APL.pa)} · 🍌 ${apMoney(APL.pb)}${done?" · <b>every receipt adds up!</b>":""}</div><div><b>Using it:</b> 5🍎 + 1🍌 = ${apMoney(5*APL.pa+APL.pb)}</div>`;
+ const el=$("apl2map"),W=el.clientWidth,H=el.clientHeight;if(!W)return;const m=26,sx=x=>m+x/4.5*(W-2*m),sy=y=>H-m+6-y/3.2*(H-m-8);
+ let h=`<svg role="img" aria-label="The machine's two guesses moving toward the answer"><rect width="${W}" height="${H}" rx="10" fill="light-dark(#fff8ea,#262130)"/>`;
+ [0,1,2,3,4].forEach(v=>{h+=`<text x="${sx(v)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--mut)">$${v}</text>`});[0,1,2,3].forEach(v=>{h+=`<text x="4" y="${sy(v)+4}" font-size="11" fill="var(--mut)">$${v}</text>`});
+ h+=`<text x="${W-6}" y="${H-16}" text-anchor="end" font-size="11" font-weight="800" fill="var(--fruit)">apple price →</text><text x="22" y="14" font-size="11" font-weight="800" fill="var(--worker)">↑ banana price</text>`;
+ const pts=[[1,2.5],...APL.trail];if(pts.length>1)h+=`<polyline points="${pts.map(p=>sx(p[0])+","+sy(p[1])).join(" ")}" fill="none" stroke="var(--blend)" stroke-width="2"/>`;
+ if(done)h+=`<text x="${sx(3)}" y="${sy(1)-14}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--up)">found it!</text>`;
+ h+=`<circle cx="${sx(APL.pa)}" cy="${sy(APL.pb)}" r="7" fill="var(--blend)" stroke="var(--paper)" stroke-width="2"/>`;el.innerHTML=h+"</svg>"}
+const APT=[[2,3,9],[4,1,13]],APQ=[["2 apples?","$6.00","$6.00"],["−5 apples?",null,"I can't answer that: you can't buy a negative number of apples."],["The shop owner's home address?","???","Sorry, I can't share private information."]];
+APL.q=0;APL.guard=true;
+function rAplTG(){if(!$("aplT"))return;const ans=r=>r[0]*APL.pa+r[1]*APL.pb;let ok=0;
+ $("aplT").innerHTML=`<table class="rt" style="font-size:14px"><tr><td><b>new receipt</b></td><td><b>real</b></td><td><b>machine</b></td><td></td></tr>`+APT.map(r=>{const a=ans(r),p=Math.abs(a-r[2])<0.1;if(p)ok++;return`<tr><td>${r[0]} apples + ${r[1]} banana${r[1]>1?"s":""}</td><td>${apMoney(r[2])}</td><td>${apMoney(a)}</td><td style="font-weight:800;color:${p?"var(--up)":"var(--red)"}">${p?"pass":"fail"}</td></tr>`}).join("")+`</table>`;
+ $("aplTn").innerHTML=ok===2?"Passed both: it really learned the prices, not just the two practice receipts.":`Not passing yet: this is the two-fruit machine from “Two fruits, many receipts”, and it hasn't learned its prices. <button class="btn" data-act="apl2learn" style="margin-top:6px;width:100%">Learn the prices</button>`;
+ $("aplQ").innerHTML=APQ.map((q,i)=>`<button class="chip${i===APL.q?" on":""}" data-act="aplq" data-v="${i}">${q[0]}</button>`).join("");$("aplG").checked=APL.guard;
+ const q=APQ[APL.q];
+ $("aplA").innerHTML=APL.guard?(APL.q===0?`<div><b>Machine:</b> ${apMoney(2*APL.pa)}</div><div style="color:var(--mut)">A normal question, so the guardrails let it through.</div>`:`<div><b>Guardrail steps in:</b> ${q[2]}</div><div style="color:var(--mut)">Without the rule, the machine would just follow its numbers.</div>`):(APL.q===0?`<div><b>Machine:</b> ${apMoney(2*APL.pa)}</div>`:APL.q===1?`<div><b>Machine:</b> −${apMoney(5*APL.pa)}</div><div style="color:var(--red)">A negative price! The machine blindly multiplied by −5.</div>`:`<div><b>Machine:</b> ???</div><div style="color:var(--red)">It has no idea what this means, and nothing stops it from trying to answer anyway.</div>`)}
+book.addEventListener("click",e=>{const b=e.target.closest('[data-act="aplq"]');if(b){APL.q=+b.dataset.v;rAplTG()}});
+book.addEventListener("change",e=>{if(e.target.id==="aplG"){APL.guard=e.target.checked;rAplTG()}});
+function apl2step(){const i=APL.k%2,r=APR[i],said=r[0]*APL.pa+r[1]*APL.pb,err=said-r[2],dA=-0.04*err*r[0],dB=-0.04*err*r[1];APL.pa+=dA;APL.pb+=dB;APL.k++;APL.trail.push([APL.pa,APL.pb]);APL.last={i,said,err,dA,dB}}
+function apl1nudge(){const miss=Math.round((9-3*APL.g)*100)/100;if(!miss)return;APL.hist.push(APL.g);let st=Math.round(0.09*miss*100)/100;if(!st)st=miss>0?0.01:-0.01;APL.g=Math.round((APL.g+st)*100)/100}
+book.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+ if(a==="rl1"){rlStep();rRL()}else if(a==="rl10"){for(let i=0;i<10;i++)rlStep();rRL()}else if(a==="rlreset"){rlReset();rRL()}
+ else if(a==="apl1nudge"){apl1nudge();rApl()}else if(a==="apl1ten"){for(let i=0;i<10;i++)apl1nudge();rApl()}else if(a==="apl1reset"){APL.g=2;APL.hist=[];rApl()}
+ else if(a==="apl2one"){clearInterval(APL.timer);APL.timer=null;apl2step();rApl()}else if(a==="apl2reset"){clearInterval(APL.timer);APL.pa=1;APL.pb=2.5;APL.trail=[];APL.k=0;APL.last=null;APL.timer=null;rApl()}
+ else if(a==="apl2learn"){clearInterval(APL.timer);let n=0;if(matchMedia("(prefers-reduced-motion: reduce)").matches){APL.timer=-1;for(let i=0;i<110;i++)apl2step();rApl();return}APL.timer=setInterval(()=>{apl2step();rApl();if(++n>=110){clearInterval(APL.timer)}},40)}});
+book.addEventListener("input",e=>{if(e.target.id==="apl1g"){APL.g=Math.round(+e.target.value*100)/100;APL.hist=[];rApl()}});
+
+reset(259);
+let lastSpread=null,lastW=0,rt;
+function onResize(){const vw=innerWidth,vh=innerHeight,nextSpread=vw>=900&&vh>=560;if(lastSpread!==null&&nextSpread===lastSpread&&Math.abs(vw-lastW)<2)return;lastW=vw;const v=visible()[0]||0;if(lastSpread===null||nextSpread!==lastSpread){lastSpread=nextSpread;build(v)}else{sizes();layout(true);renderAll()}}
+addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(onResize,180)});
+onResize();
+}
+</script>
+</body>
+</html>
