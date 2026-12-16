@@ -323,6 +323,20 @@ button{font:inherit;color:inherit}
 .cov .sub b{font-weight:800;white-space:nowrap}
 .x-covtags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:2px 0}
 .x-covtags span{background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.7);color:#fff;border-radius:999px;padding:3px 12px;font:800 14px Nunito,sans-serif}
+:root{--neg:light-dark(#c85d05,#ff9a4d)}
+.x-part{font:800 13px Nunito;color:var(--lens);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.x-toc li{padding:4px 10px}
+.x-gl{display:grid;grid-template-columns:1fr;gap:0;margin:0;font-size:14px;line-height:1.3}
+.x-gl dt{font:800 15px "Baloo 2",sans-serif;margin-top:5px}.x-gl dt i{font:700 11.5px Nunito;color:var(--lens);font-style:normal;margin-left:4px}
+.x-gl dd{margin:0;color:var(--ink)}
+.x-tks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px 0}
+.x-tk{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:58px;padding:6px 8px;border-radius:12px;border:2.5px solid var(--line);background:var(--paper);transition:all .3s}
+.x-tk b{font:800 18px "Baloo 2",sans-serif}.x-tk small{font-size:11px;color:var(--mut);font-weight:700;white-space:nowrap}
+.x-tk.last{border-color:var(--lens)}.x-tk.hit{border-color:var(--fruit);background:light-dark(#fff1de,#3a2c1a)}
+.x-tk.q{border-style:dashed}.x-tk.ans{border-style:solid;border-color:var(--fruit);color:var(--fruit)}
+#suC{position:relative}
+.x-toc.c{gap:3px}.x-toc.c li{padding:3px 8px;font-size:13.5px;line-height:1.25;grid-template-columns:22px 1fr}
+.x-toc.c li>b:first-child{font-size:15px}
 </style>
 
 <script>
@@ -476,23 +490,35 @@ const PAGES=[
  <g font-family="Nunito" font-weight="800" font-size="13" fill="#fff" opacity=".9"><text x="110" y="60">0.61</text><text x="40" y="150">−1.24</text><text x="60" y="235">2.32</text><text x="200" y="250">0.08</text></g>
  <g class="flutter"><circle cx="255" cy="118" r="56" fill="rgba(255,255,255,.22)" stroke="#fff" stroke-width="10"/><path d="M295 158 l52 52" stroke="#fff" stroke-width="16" stroke-linecap="round"/><text x="255" y="126" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#fff">ate?</text></g>
  </svg></div><div class="by">Every experiment runs on a real tiny language model, right in this book.</div></div><div class="peel"></div><div class="hint">Drag the corner to open →</div>`},
-
 /*1*/ {t:"What this book is about",h:`<div class="pg"><h2>What this book is about</h2>
- <p class="story" style="font-size:16px">A tiny room learned to finish <b>“we ate orange ___”</b>, but nobody wrote its rules. Here we <b>read</b> its mind (<b>mechanistic interpretability</b>) and <b>write</b> its numbers by hand (<b>weight-space programming</b>).</p>
- <ol class="x-toc">
+ <p class="story">A tiny room learned to finish <b>“we ate orange ___”</b>, but nobody wrote its rules. Nudging found its numbers. So how does it really work?</p>
+ <p class="story">In this book we do two things scientists do. We <b>read</b> a model's mind: that's <b>mechanistic interpretability</b>. And we <b>write</b> a model's numbers by hand: that's <b>weight-space programming</b>.</p>
+ <div class="x-res" style="font-size:15px;line-height:1.5"><div><b style="color:var(--lens)">Part 1 · Reading the room:</b> what its numbers and attention show.</div><div><b style="color:var(--lens)">Part 2 · Experiments:</b> switch parts off, swap them, push on them.</div><div><b style="color:var(--lens)">Part 3 · Big-model ideas:</b> squeezed ideas, sudden jumps in training, and a trick bigger models learn.</div><div><b style="color:var(--lens)">Part 4 · Building and testing:</b> write a room by hand, catch tampering, and watch an AI try to read one.</div></div>
+ ${more(`Why a tiny room?`,`<p>Real language models have billions of numbers, and nobody knows for sure what most of them do. Our room has under 100, and we know exactly how it was built and trained.</p><p>So every experiment in this book can show two things side by side: what the microscope <b>says</b>, and what is <b>really</b> going on. Real scientists almost never get to check their answers like that.</p><p>The room comes from the book <b>What Comes After Orange</b>. If you haven't read it, you can still follow along. You'll just need to take the room's recipe on trust.</p>`)}</div>`},
+/*2*/ {t:"Contents",h:`<div class="pg"><h2>Contents</h2>
+ <div class="x-part">Part 1 · Reading the room</div>
+ <ol class="x-toc c">
   <li><b>1</b><span><b>The black box.</b> Can you read its numbers?</span></li>
-  <li><b>2</b><span><b>Who listens to whom.</b> Attention, and how it fools you.</span></li>
-  <li><b>3</b><span><b>Finding an idea.</b> A “food arrow” in the numbers.</span></li>
-  <li><b>4</b><span><b>Switch it off.</b> Hide a word, see what breaks.</span></li>
-  <li><b>5</b><span><b>Swap a thought.</b> Paste “ate” into a sentence.</span></li>
-  <li><b>6</b><span><b>Turn up one idea.</b> Push it toward food.</span></li>
-  <li><b>7</b><span><b>Squeezed ideas.</b> More ideas than numbers.</span></li>
-  <li><b>8</b><span><b>Programming by hand.</b> Write the numbers yourself.</span></li>
-  <li><b>9</b><span><b>Detective games.</b> Spot the tampered room.</span></li>
-  <li><b>10</b><span><b>When an AI reads an AI.</b> Where another AI went wrong.</span></li>
- </ol>
- ${more(`Why a tiny room?`,`<p>Real language models have billions of numbers, and nobody knows for sure what most of them do. Our room has under 100, and we know exactly how it was built and trained.</p><p>So every experiment in this book can show two things side by side: what the microscope <b>says</b>, and what is <b>really</b> going on. Real scientists almost never get to check their answers like that.</p><p>The field is called <b>mechanistic interpretability</b>: working out the actual mechanism inside a model, not just what it says.</p><p>The room comes from the book <b>What Comes After Orange</b>. If you haven't read it, you can still follow along. You'll just need to take the room's recipe on trust.</p>`)}</div>`},
-
+  <li><b>2</b><span><b>One number, many meanings.</b> Polysemantic and monosemantic.</span></li>
+  <li><b>3</b><span><b>Who listens to whom.</b> Attention, and the QK circuit.</span></li>
+  <li><b>4</b><span><b>Finding an idea.</b> Features and probes.</span></li></ol>
+ <div class="x-part">Part 2 · Experiments</div>
+ <ol class="x-toc c">
+  <li><b>5</b><span><b>Switch it off.</b> Causal ablation.</span></li>
+  <li><b>6</b><span><b>Swap a thought.</b> Activation patching, QK and OV.</span></li>
+  <li><b>7</b><span><b>The running total.</b> Residual stream, logit lens.</span></li>
+  <li><b>8</b><span><b>Turn up one idea.</b> Steering vectors.</span></li></ol>
+ <div class="x-part">Part 3 · Big-model ideas</div>
+ <ol class="x-toc c">
+  <li><b>9</b><span><b>Squeezed ideas.</b> Superposition, sparse autoencoders.</span></li>
+  <li><b>10</b><span><b>Sudden changes.</b> Jumps in training, and grokking.</span></li>
+  <li><b>11</b><span><b>Bigger rooms.</b> Induction heads.</span></li></ol>
+ <div class="x-part">Part 4 · Building and testing</div>
+ <ol class="x-toc c">
+  <li><b>12</b><span><b>Programming by hand.</b> Weight-space programming.</span></li>
+  <li><b>13</b><span><b>Detective games.</b> Spot the tampered room.</span></li>
+  <li><b>14</b><span><b>When an AI reads an AI.</b> Where it went wrong.</span></li></ol>
+</div>`},
 /*2*/ {t:"Meet the room again",h:`<div class="pg"><h2>Meet the room again</h2>
  <p class="story" style="font-size:16px">The room read these 8 sentences until it learned the pattern: <b style="color:var(--fruit)">eating words</b> lead to food, <b style="color:var(--color)">wearing words</b> lead to clothes.</p>
  <div class="x-res" style="font-size:15px;line-height:1.6"><div>we <b style="color:var(--fruit)">ate</b> / <b style="color:var(--fruit)">baked</b> orange <b style="color:var(--fruit)">cake</b> / <b style="color:var(--fruit)">slices</b></div><div>we <b style="color:var(--color)">wore</b> / <b style="color:var(--color)">painted</b> orange <b style="color:var(--color)">shirts</b> / <b style="color:var(--color)">hats</b></div></div>
@@ -501,31 +527,33 @@ const PAGES=[
  <div class="x-res" id="mrRes"></div>
  <p class="story" style="font-size:16px">It gets all 8 right. But a right answer doesn't tell us <b>how</b> it got there. For that we need a microscope.</p>
  ${more(`How the room works, in one breath`,`<p>Each word is a list of 3 numbers. Every word makes a <b>query</b>, a <b>key</b> and a <b>value</b> from its numbers. Orange compares its query with every earlier word's key, decides how much to listen to each (its <b>attention</b>), blends their values into its own numbers, and scores every word in the dictionary to guess what comes next.</p><p>The room has <b>97 numbers</b> in all: 3 per word for its rulebook row, 3 per word for its dictionary card, 1 bias per word, and three 3×3 rule tables. That's the whole model.</p>`)}</div>`},
-
-/*3*/ {t:"The black box",h:`<div class="pg"><div class="x-kick">Chapter 1</div><h2>The black box</h2>
+/*3*/ {t:"The black box",h:`<div class="pg"><div class="x-kick">Chapter 1 · Part 1</div><h2>The black box</h2>
  <p class="story" style="font-size:16px">Here is every word's <b>rulebook row</b>: the 3 numbers the room uses for it. <span style="color:var(--lens);font-weight:800">Teal</span> means positive, <span style="color:var(--cloth2);font-weight:800">orange</span> negative; stronger colour, bigger number.</p>
  <div id="bbTab"></div>
  <div class="x-q">Which word's numbers look most like ate's?</div>
  <div class="chips" id="bbQ"></div>
  <div class="x-ver" id="bbV">Look closely, then tap a word.</div>
  ${more(`What the numbers give away`,`<h4>Twins</h4><p><b>Ate</b> and <b>baked</b> have almost the same numbers, and so do <b>wore</b> and <b>painted</b>. They do the same job in every sentence, so nudging pushed them to the same place.</p><h4>Tiny rows</h4><p><b>Cake, slices, shirts, hats</b> have tiny numbers. They always come last, so nothing is ever guessed <i>from</i> them and their rows were never pushed anywhere. Only the small pull toward zero acted on them.</p><h4>What you <i>can't</i> see</h4><p>Nothing here says “food”. The numbers are just numbers. To find out what they mean we'll have to <b>do things</b> to the room and watch what happens, which is the rest of this book.</p><h4>In real models</h4><p>A real model has billions of numbers like these. Reading them one by one is hopeless, which is why scientists build tools instead: the ones in the chapters ahead.</p>`)}</div>`},
-
-/*4*/ {t:"Who listens to whom",h:`<div class="pg"><div class="x-kick">Chapter 2</div><h2>Who listens to whom</h2>
+/*5*/ {t:"One number, many meanings",h:`<div class="pg"><div class="x-kick">Chapter 2 · Part 1</div><h2>One number, many meanings</h2>
+ <p class="story" style="font-size:16px">Each word has 3 numbers. Does each number stand for one idea? Pick a number and see which words make it big (<span style="color:var(--lens);font-weight:800">teal</span>) or very negative (<span style="color:var(--cloth2);font-weight:800">orange</span>).</p>
+ <div class="chips" id="poPick"></div>
+ <div id="poBars"></div>
+ <div class="x-ver" id="poV"></div>
+ ${more(`Polysemantic and monosemantic`,`<h4>Two big words</h4><ul><li><b>Polysemantic</b> (“many meanings”): one number lights up for several unrelated things. Our <b>1st number</b> is big for <i>orange</i> and very negative for every <i>verb</i>.</li><li><b>Monosemantic</b> (“one meaning”): one number stands for one clean idea. Our <b>2nd number</b> is big only for <i>ate</i> and <i>baked</i>: it's close to meaning “eating verb”.</li></ul><h4>Why it matters</h4><p>If every number meant one thing, we could read a model like a list of labels. Polysemantic numbers make that impossible: you can't say what the number “means” without asking which word it's working on.</p><h4>Directions can be cleaner than numbers</h4><p>Tap <b>Food arrow</b>: a mix of numbers (ate's minus wore's) gives a cleaner idea than any single number. That's why scientists usually look for meaningful <b>directions</b>, called <b>features</b> (Chapter 4), rather than single numbers.</p><h4>In real models</h4><p>Real models have “neurons” instead of our 3 numbers, and many fire for several unrelated things. In 2023, Anthropic used a <b>sparse autoencoder</b> (Chapter 9) on a small transformer to split such tangled neurons into thousands of cleaner, mostly monosemantic features.</p>`)}</div>`},
+/*4*/ {t:"Who listens to whom",h:`<div class="pg"><div class="x-kick">Chapter 3 · Part 1</div><h2>Who listens to whom</h2>
  <p class="story" style="font-size:16px">Each row shows how one word shares its attention among the words so far. Darker means more. The row we care about is <b style="color:var(--orange)">orange</b>'s: it's the one that guesses the last word.</p>
  <div class="chips" id="atVerb"></div>
  <div id="atGrid"></div>
  <div class="x-ver" id="atV"></div>
- ${more(`Attention can fool you`,`<h4>Big attention isn't proof</h4><p>In “we ate orange”, orange gives <b>61%</b> of its attention to ate. It's tempting to say “so ate is what matters”. Maybe! But attention only tells us where orange <b>looks</b>, not whether what it sees <b>changes the answer</b>.</p><h4>Small attention isn't proof either</h4><p>In “we wore orange”, orange gives wore only <b>21%</b> and mostly listens to itself. Does it ignore wore? Chapter 4 tests it, and the answer is a surprise.</p><h4>The last row</h4><p>The last word's row (cake or hats) is spread almost evenly. That doesn't matter: nothing is ever guessed after the last word, so that row was never trained.</p><h4>In real models</h4><p>Attention pictures were one of the first tools people used to peek inside transformers. They're useful for ideas, but researchers learned to <b>test</b> those ideas with experiments, like the ones in the next chapters.</p>`)}</div>`},
-
-/*5*/ {t:"Finding an idea",h:`<div class="pg"><div class="x-kick">Chapter 3</div><h2>Finding an idea</h2>
+ ${more(`Attention can fool you`,`<h4>Big attention isn't proof</h4><p>In “we ate orange”, orange gives <b>61%</b> of its attention to ate. It's tempting to say “so ate is what matters”. Maybe! But attention only tells us where orange <b>looks</b>, not whether what it sees <b>changes the answer</b>.</p><h4>Small attention isn't proof either</h4><p>In “we wore orange”, orange gives wore only <b>21%</b> and mostly listens to itself. Does it ignore wore? Chapter 5 tests it, and the answer is a surprise.</p><h4>The QK circuit</h4><p>Who listens to whom is decided by <b>query meets key</b>: orange's query is compared with every key. Researchers call this path the <b>QK circuit</b>. It decides <i>where</i> to look, not <i>what</i> gets passed along. That second job belongs to the OV circuit (Chapter 6).</p><h4>The last row</h4><p>The last word's row (cake or hats) is spread almost evenly. That doesn't matter: nothing is ever guessed after the last word, so that row was never trained.</p><h4>In real models</h4><p>Attention pictures were one of the first tools people used to peek inside transformers. They're useful for ideas, but researchers learned to <b>test</b> those ideas with experiments, like the ones in the next chapters.</p>`)}</div>`},
+/*5*/ {t:"Finding an idea",h:`<div class="pg"><div class="x-kick">Chapter 4 · Part 1</div><h2>Finding an idea</h2>
  <p class="story" style="font-size:16px">Take ate's numbers and subtract wore's. The difference is an arrow pointing from “wearing” toward “eating”. Call it the <b style="color:var(--fruit)">food arrow</b>. Now measure how far each word points along it.</p>
  <div id="prLine"></div>
  <div class="x-q">What is orange thinking, just before it guesses?</div>
  <div class="chips" id="prVerb"></div>
  <div class="x-ver" id="prV"></div>
- ${more(`Probes: measuring an idea`,`<h4>What we did</h4><p>We picked a direction (the food arrow) and measured each word's numbers along it, a bit like holding a ruler against them. This is called a <b>probe</b>.</p><h4>What it shows</h4><ul><li>The eating verbs sit far along the arrow (about 2.2). The wearing verbs sit a little behind zero.</li><li>Orange on its own sits near zero: it could go either way.</li><li>After listening, orange's numbers <b>move</b>: far along the arrow after ate or baked, behind zero after wore or painted. That's orange's “thought” changing.</li></ul><h4>A warning</h4><p>We <b>chose</b> the arrow. A probe can find a direction that lines up with an idea even if the room never uses it. To check that the arrow really matters, we have to push along it and see if the answers change. That's Chapter 6.</p><h4>In real models</h4><p>Researchers train probes to find directions for ideas such as “this sentence is true” or “this is French”. In 2024, Anthropic found millions of such directions, called <b>features</b>, inside one of its Claude models.</p>`)}</div>`},
-
-/*6*/ {t:"Switch it off",h:`<div class="pg"><div class="x-kick">Chapter 4</div><h2>Switch it off</h2>
+ ${more(`Probes: measuring an idea`,`<h4>What we did</h4><p>We picked a direction (the food arrow) and measured each word's numbers along it, a bit like holding a ruler against them. This is called a <b>probe</b>.</p><h4>What it shows</h4><ul><li>The eating verbs sit far along the arrow (about 2.2). The wearing verbs sit a little behind zero.</li><li>Orange on its own sits near zero: it could go either way.</li><li>After listening, orange's numbers <b>move</b>: far along the arrow after ate or baked, behind zero after wore or painted. That's orange's “thought” changing.</li></ul><h4>Features</h4><p>A direction that stands for an idea is called a <b>feature</b>. The food arrow is our room's food feature.</p><h4>Our probe vs a trained probe</h4><p>We made the arrow by subtracting wore's numbers from ate's. A <b>linear probe</b> is the trained version: a tiny classifier that learns, from many examples, the direction that best separates one idea from another.</p><h4>A warning</h4><p>We <b>chose</b> the arrow. A probe can find a direction that lines up with an idea even if the room never uses it. To check that the arrow really matters, we have to push along it and see if the answers change. That's Chapter 8.</p><h4>In real models</h4><p>Researchers train probes to find directions for ideas such as “this sentence is true” or “this is French”. In 2024, Anthropic found millions of such directions, called <b>features</b>, inside one of its Claude models.</p>`)}</div>`},
+/*6*/ {t:"Switch it off",h:`<div class="pg"><div class="x-kick">Chapter 5 · Part 2</div><h2>Switch it off</h2>
  <p class="story" style="font-size:16px">Scientists often learn what a part does by switching it off. Tap a word to <b>hide it from orange</b>, so orange can't listen to it.</p>
  <div class="x-q">Which word does orange really need?</div>
  <div class="chips" id="koVerb"></div>
@@ -534,18 +562,24 @@ const PAGES=[
  <div class="x-res" id="koRes"></div>
  <div class="x-ver" id="koV"></div>
  <div class="x-score"><div><span>Pattern test (all 8 sentences)</span><b id="koT">8/8</b></div><div><span>Hidden from orange</span><b id="koH" style="font-size:16px">nothing</b></div></div>
- ${more(`What switching off tells us`,`<h4>The surprise</h4><p>Hide <b>ate</b> and the room breaks: it says clothes. Hide <b>wore</b> and nothing changes: it still says clothes. So the room's real rule isn't “food verb → food, clothes verb → clothes”. It's:</p><p style="font:800 18px 'Baloo 2',sans-serif;color:var(--lens)">Say clothes, unless an eating word pulls you toward food.</p><p>Clothes is the room's <b>default</b>. That explains Chapter 2: orange barely listens to wore because it doesn't need to. Nobody designed this. Nudging found it, because it works just as well on these 8 sentences.</p><h4>Also</h4><ul><li><b>“We” is useless here.</b> Hiding it changes almost nothing.</li><li><b>Orange can manage without listening to itself.</b> Its own numbers are still added back after listening.</li></ul><h4>In real models</h4><p>This is called <b>ablation</b>, or a knockout. Researchers switch off one part at a time and see which answers break. One catch: real models often have <b>backups</b>, so “nothing broke” doesn't always mean “this part does nothing”.</p>`)}</div>`},
-
-/*7*/ {t:"Swap a thought",h:`<div class="pg"><div class="x-kick">Chapter 5</div><h2>Swap a thought</h2>
- <p class="story" style="font-size:16px">Run <b>“we wore orange”</b>, but secretly paste in pieces from <b>ate</b>. The verb hands orange two things: its <b>key</b> (how it gets noticed) and its <b>value</b> (what it passes along). Which one carries the food?</p>
+ ${more(`What switching off tells us`,`<h4>The surprise</h4><p>Hide <b>ate</b> and the room breaks: it says clothes. Hide <b>wore</b> and nothing changes: it still says clothes. So the room's real rule isn't “food verb → food, clothes verb → clothes”. It's:</p><p style="font:800 18px 'Baloo 2',sans-serif;color:var(--lens)">Say clothes, unless an eating word pulls you toward food.</p><p>Clothes is the room's <b>default</b>. That explains Chapter 3: orange barely listens to wore because it doesn't need to. Nobody designed this. Nudging found it, because it works just as well on these 8 sentences.</p><h4>Also</h4><ul><li><b>“We” is useless here.</b> Hiding it changes almost nothing.</li><li><b>Orange can manage without listening to itself.</b> Its own numbers are still added back after listening.</li></ul><h4>In real models</h4><p>This is called <b>causal ablation</b>, or a knockout. We hid words from attention; researchers also set numbers to zero, swap in average values, or add noise, then see which answers break. One catch: real models often have <b>backups</b>, so “nothing broke” doesn't always mean “this part does nothing”.</p>`)}</div>`},
+/*7*/ {t:"Swap a thought",h:`<div class="pg"><div class="x-kick">Chapter 6 · Part 2</div><h2>Swap a thought</h2>
+ <p class="story" style="font-size:16px">Run <b>“we wore orange”</b>, but secretly paste in pieces from <b>ate</b>. The verb hands orange two things: its <b>key</b> (how it gets noticed: the <b>QK</b> path) and its <b>value</b> (what it passes along: the <b>OV</b> path). Which one carries the food?</p>
  <div class="chips" id="paDir"></div>
  <div class="chips" id="paTog"></div>
  <div class="x-res" id="paRes"></div>
  <div class="x-ver" id="paV"></div>
- ${more(`Patching: following the information`,`<h4>What we found</h4><ul><li><b>Value only:</b> ate's food-ness arrives, but orange is still barely listening to the verb (21%), so only a little gets through.</li><li><b>Key only:</b> orange now listens hard to the verb (61%), but the verb still passes wore's value, so nothing changes.</li><li><b>Both:</b> orange listens hard <i>and</i> receives food-ness. The answer flips.</li></ul><p>So it takes two parts working together: the <b>key</b> grabs orange's attention, and the <b>value</b> delivers the message. A chain of parts like that is called a <b>circuit</b>.</p><h4>In real models</h4><p>This is called <b>activation patching</b>. Researchers run a model on two inputs, copy a piece of its working-out from one run into the other, and see whether the answer follows. It's one of the main ways to trace which parts carry which information.</p>`)}</div>`},
-
-/*8*/ {t:"Turn up one idea",h:`<div class="pg"><div class="x-kick">Chapter 6</div><h2>Turn up one idea</h2>
- <p class="story" style="font-size:16px">Chapter 3 found the food arrow. Does it really mean food? Let's add some of it to orange's numbers, just before it guesses.</p>
+ ${more(`Patching: following the information`,`<h4>What we found</h4><ul><li><b>Value only:</b> ate's food-ness arrives, but orange is still barely listening to the verb (21%), so only a little gets through.</li><li><b>Key only:</b> orange now listens hard to the verb (61%), but the verb still passes wore's value, so nothing changes.</li><li><b>Both:</b> orange listens hard <i>and</i> receives food-ness. The answer flips.</li></ul><p>So it takes two parts working together: the <b>key</b> grabs orange's attention, and the <b>value</b> delivers the message. A chain of parts like that is called a <b>circuit</b>.</p><h4>QK and OV</h4><p>An attention head has two separate paths. The <b>QK circuit</b> (query meets key) decides who listens; pasting the key changed it. The <b>OV circuit</b> (value to output) decides what gets passed along; pasting the value changed that. The food message needs both.</p><h4>In real models</h4><p>This is called <b>activation patching</b>. Researchers run a model on two inputs, copy a piece of its working-out from one run into the other, and see whether the answer follows. It's one of the main ways to trace which parts carry which information.</p>`)}</div>`},
+/*10*/ {t:"The running total",h:`<div class="pg"><div class="x-kick">Chapter 7 · Part 2</div><h2>The running total</h2>
+ <p class="story" style="font-size:16px">Orange's numbers are a <b>running total</b>: its own row, plus a share from each word it listens to. What would it guess at each step?</p>
+ <div class="chips" id="rtVerb"></div>
+ <div class="x-res" id="rtSteps"></div>
+ <div class="x-lab">Who pushed toward food (▶) or clothes (◀)?</div>
+ <div class="x-res" id="rtDla"></div>
+ <div class="x-ver" id="rtV"></div>
+ ${more(`Residual stream and logit lens`,`<h4>The residual stream</h4><p>In a transformer, each word carries a list of numbers that every part <b>reads from and adds to</b>, like a shared notebook passed along. That list is called the <b>residual stream</b>. In our room it's simple: orange's own row, plus what attention adds.</p><h4>The logit lens</h4><p>Because the stream is just a running total, we can score it with the dictionary cards at any point, not only at the end. That's the <b>logit lens</b>: peeking at what the model would say part-way through. Before listening, orange already leans <b>clothes</b>: that's the room's default from Chapter 5, caught in the act.</p><h4>Direct logit attribution</h4><p>Since the pieces just add up, we can also measure how much each piece pushes the final answer. That's <b>direct logit attribution</b>. After “ate”, the verb pushes hard toward food. After “wore”, the verb pushes almost <b>nothing</b>: the clothes answer comes from orange itself.</p><h4>In real models</h4><p>Big models have dozens of layers, each adding to the stream. Researchers use the logit lens to watch the answer form layer by layer, and direct logit attribution to find which heads and layers did the pushing.</p>`)}</div>`},
+/*8*/ {t:"Turn up one idea",h:`<div class="pg"><div class="x-kick">Chapter 8 · Part 2</div><h2>Turn up one idea</h2>
+ <p class="story" style="font-size:16px">Chapter 4 found the food arrow. Does it really mean food? Let's add some of it to orange's numbers, just before it guesses.</p>
  <div class="x-q">Can we make the room think only about food?</div>
  <div class="x-lab">Push on orange's numbers: <b id="stVal">none</b></div>
  <input class="x-rng" type="range" id="stR" min="-1" max="1" step="0.05" value="0" aria-label="Push toward clothes or food">
@@ -553,18 +587,30 @@ const PAGES=[
  <div class="x-res" id="stRes"></div>
  <div class="x-ver" id="stV"></div>
  <div class="x-score"><div><span>Pattern test (all 8 sentences)</span><b id="stT">8/8</b></div><div><span>Room's own numbers changed</span><b style="font-size:16px">none</b></div></div>
- ${more(`Steering, not training`,`<p>Nothing in the room was retrained. We only <b>added an arrow</b> to orange's numbers while it was thinking. A small push helps the right answer; a big push overrides the sentence. This is called <b>steering</b>, and it's the test Chapter 3 asked for: pushing along the arrow changes the answer, so the arrow really does mean food.</p><h4>Try this too: change one real number</h4><p>No arrow this time: turn up just <b>one</b> of the room's own numbers, the “hats” card's bias.</p><input class="x-rng" type="range" id="hbR" min="0" max="6" step="0.25" value="0" aria-label="Hats bias boost" style="accent-color:var(--color)"><p class="small" id="hbV"></p><h4>The real-world version: Golden Gate Claude</h4><p>In 2024, Anthropic found a feature inside its Claude 3 Sonnet model that lit up for the Golden Gate Bridge. When they turned it way up, the model brought the bridge into almost every answer; asked how to spend $10, it suggested paying the bridge toll. It was online as a demo for one day.</p><p><a href="https://www.anthropic.com/research/golden-gate-claude" target="_blank" rel="noopener" style="font-weight:800;color:var(--lens)">Read about Golden Gate Claude ↗</a></p>`)}</div>`},
-
-/*9*/ {t:"Squeezed ideas",h:`<div class="pg"><div class="x-kick">Chapter 7</div><h2>Squeezed ideas</h2>
+ ${more(`Steering, not training`,`<p>Nothing in the room was retrained. We only <b>added an arrow</b> to orange's numbers while it was thinking. A small push helps the right answer; a big push overrides the sentence. An idea's direction added like this is called a <b>steering vector</b>, and it's the test Chapter 4 asked for: pushing along the arrow changes the answer, so the arrow really does mean food.</p><h4>Try this too: change one real number</h4><p>No arrow this time: turn up just <b>one</b> of the room's own numbers, the “hats” card's bias.</p><input class="x-rng" type="range" id="hbR" min="0" max="6" step="0.25" value="0" aria-label="Hats bias boost" style="accent-color:var(--color)"><p class="small" id="hbV"></p><h4>The real-world version: Golden Gate Claude</h4><p>In 2024, Anthropic found a feature inside its Claude 3 Sonnet model that lit up for the Golden Gate Bridge. When they turned it way up, the model brought the bridge into almost every answer; asked how to spend $10, it suggested paying the bridge toll. It was online as a demo for one day.</p><p><a href="https://www.anthropic.com/research/golden-gate-claude" target="_blank" rel="noopener" style="font-weight:800;color:var(--lens)">Read about Golden Gate Claude ↗</a></p>`)}</div>`},
+/*9*/ {t:"Squeezed ideas",h:`<div class="pg"><div class="x-kick">Chapter 9 · Part 3</div><h2>Squeezed ideas</h2>
  <p class="story" style="font-size:16px">Our room gets 3 numbers per word. Real models have thousands, but they need to hold <b>millions</b> of ideas. How can more ideas fit than there are numbers?</p>
  <div class="x-q">How many idea-arrows can share just 2 numbers?</div>
  <div class="x-lab">Ideas: <b id="sqN">3</b></div>
  <input class="x-rng" type="range" id="sqR" min="2" max="10" step="1" value="3" aria-label="Number of ideas">
  <div class="box" id="sqC" style="--h:190px"></div>
  <div class="x-ver" id="sqV"></div>
- ${more(`Superposition`,`<h4>What the picture shows</h4><p>Each arrow is an idea. With 2 numbers, only 2 arrows can be at right angles, fully separate. Squeeze in more and neighbours start to <b>overlap</b>: turning up one idea nudges its neighbours a little too.</p><p>The overlap is fine as long as ideas rarely show up <b>together</b>. A sentence about the Golden Gate Bridge is rarely also about cake recipes, so those two ideas can share space without much harm.</p><h4>Our room</h4><p>Our room had it easy: it needed only a handful of directions (eating verbs, wearing verbs, food nouns, clothes nouns, orange, we), so 3 numbers were enough.</p><h4>In real models</h4><p>Packing many ideas into fewer numbers is called <b>superposition</b>. It's why a single number inside a real model usually means a jumble of things. Researchers untangle it with tools called <b>sparse autoencoders</b>, which split the jumble back into separate features; that's how the millions of Claude features were found.</p>`)}</div>`},
-
-/*10*/ {t:"Programming by hand",h:`<div class="pg"><div class="x-kick">Chapter 8</div><h2>Programming by hand</h2>
+ ${more(`Superposition`,`<h4>What the picture shows</h4><p>Each arrow is an idea. With 2 numbers, only 2 arrows can be at right angles, fully separate. Squeeze in more and neighbours start to <b>overlap</b>: turning up one idea nudges its neighbours a little too.</p><p>The overlap is fine as long as ideas rarely show up <b>together</b>. A sentence about the Golden Gate Bridge is rarely also about cake recipes, so those two ideas can share space without much harm.</p><h4>Our room</h4><p>Our room had it easy: it needed only a handful of directions (eating verbs, wearing verbs, food nouns, clothes nouns, orange, we), so 3 numbers were enough.</p><h4>In real models</h4><p>Packing many ideas into fewer numbers is called <b>superposition</b>. It's why single numbers end up <b>polysemantic</b> (Chapter 2). Researchers untangle it with tools called <b>sparse autoencoders</b>, which split the jumble back into separate features; that's how the millions of Claude features were found.</p>`)}</div>`},
+/*13*/ {t:"Sudden changes",h:`<div class="pg"><div class="x-kick">Chapter 10 · Part 3</div><h2>Sudden changes</h2>
+ <p class="story" style="font-size:16px">Learning isn't always smooth. Sometimes a model is stuck for a while, then something clicks. We trained our room again and watched.</p>
+ <div class="chips" id="suPick"></div>
+ <div class="x-leg" id="suLeg"></div>
+ <div class="box" id="suC" style="--h:190px"></div>
+ <div class="x-ver" id="suV"></div>
+ ${more(`Phase changes and grokking`,`<h4>A click</h4><p>Around sentence 150 to 200, orange suddenly starts listening to <i>ate</i>, and at the same moment the pattern test jumps from 4/8 to 8/8. A sudden jump like this is often called a <b>phase change</b>.</p><h4>Grokking</h4><p><b>Grokking</b> is a famous kind of delayed click: a model first <b>memorizes</b> its training examples, gets new ones wrong for a long time, and then, much later, suddenly learns the real rule and gets new ones right. It was first reported in 2022, on small networks learning arithmetic like adding numbers on a clock face.</p><h4>Does our room grok?</h4><p>We hid two sentences (“we baked orange slices” and “we painted orange hats”) and trained on the other six. Our room got the hidden sentences right <b>at the same time</b> as the ones it trained on. So: <b>no grokking here</b>. Its storybook is too small and simple to memorize first. That's an honest result too: checking for an effect and not finding it is real science.</p><h4>In real models</h4><p>Bigger models show sudden jumps too. One well-studied example is the moment “induction heads” form (Chapter 11), which shows up as a bump in the training curve.</p>`)}</div>`},
+/*14*/ {t:"Bigger rooms",h:`<div class="pg"><div class="x-kick">Chapter 11 · Part 3</div><h2>Bigger rooms: induction heads</h2>
+ <p class="story" style="font-size:16px">Our room has one layer. Rooms with <b>two</b> layers can learn a famous trick: if they've seen <b>A B</b> before, then when <b>A</b> comes again, guess <b>B</b>. It even works on made-up words.</p>
+ <div class="chips" id="inStep"></div>
+ <div id="inSeq"></div>
+ <div class="x-ver" id="inV"></div>
+ <p class="small">This page is a picture of how the trick works in bigger models. Our one-layer room can't do it.</p>
+ ${more(`Induction heads`,`<h4>Two heads working together</h4><ul><li><b>Layer 1, the previous-word head:</b> every word looks at the word just before it and copies a note of it into its running total.</li><li><b>Layer 2, the induction head:</b> the last word searches for an earlier word whose note says “the word before me was <i>me</i>”. Then it copies <b>that</b> word as the guess.</li></ul><p>Neither head can do the trick alone. Together they form a <b>circuit</b>.</p><h4>Why it matters</h4><p>This is a simple form of <b>in-context learning</b>: picking up a pattern from the text in front of you, not from training. In 2022, Anthropic researchers found induction heads in many transformers and argued they're behind much of this ability. They also form <b>suddenly</b> during training (Chapter 10).</p><h4>Why our room can't</h4><p>The trick needs one head to prepare a note and a later head to use it. With only one layer, there's no “later”.</p>`)}</div>`},
+/*10*/ {t:"Programming by hand",h:`<div class="pg"><div class="x-kick">Chapter 12 · Part 4</div><h2>Programming by hand</h2>
  <p class="story" style="font-size:16px">Training found numbers nobody can easily read. Can <b>you</b> write numbers that work, on purpose? Here's a room built by hand, where every number has a meaning: <b>[food, is-a-verb, is-orange]</b>.</p>
  <div class="x-lab">How hard orange looks for the verb: <b id="hdSv">0</b></div>
  <input class="x-rng" type="range" id="hdS" min="0" max="6" step="0.5" value="0" aria-label="How hard orange looks for the verb">
@@ -573,8 +619,7 @@ const PAGES=[
  <div class="x-res" id="hdRes"></div>
  <div class="x-ver" id="hdV"></div>
  ${more(`Weight-space programming`,`<h4>How the hand-built room works</h4><ul><li><b>Rulebook rows:</b> ate and baked are [1, 1, 0] (food, verb). Wore and painted are [−1, 1, 0]. Orange is [0, 0, 1].</li><li><b>Query and key:</b> orange's query asks “are you a verb?”, and every verb's key answers yes. Your first slider sets how loudly orange asks.</li><li><b>Value:</b> each verb passes along its food number. Your second slider sets how strongly.</li><li><b>Cards:</b> food nouns score high when orange's food number is positive, clothes nouns when it's negative.</li></ul><p>To keep it simple, this room skips the position-turning step.</p><h4>Hand-built vs trained</h4><p>Your room uses a clean, readable rule: look for the verb, copy its food-ness. The trained room found a messier one: “clothes unless an eating word pulls you to food”. Both pass the test. Training doesn't care whether its answer is easy for us to read.</p><h4>In real research</h4><p>Writing weights by hand is sometimes called <b>weight-space programming</b>. Researchers have built tools that compile simple programs straight into transformer weights (DeepMind's <b>Tracr</b>, 2023), so they can test whether interpretability tools find the circuit they <i>know</i> is there.</p>`)}</div>`},
-
-/*11*/ {t:"Detective games",h:`<div class="pg"><div class="x-kick">Chapter 9</div><h2>Detective games</h2>
+/*11*/ {t:"Detective games",h:`<div class="pg"><div class="x-kick">Chapter 13 · Part 4</div><h2>Detective games</h2>
  <p class="story" style="font-size:16px">Two rooms, X and Y. One is different. Run tests, then name the suspect.</p>
  <div class="chips" id="dtCase"></div>
  <p class="story" style="font-size:15.5px" id="dtBrief"></p>
@@ -583,32 +628,40 @@ const PAGES=[
  <div class="chips" id="dtPick"></div>
  <div class="x-ver" id="dtV"></div>
  ${more(`Why detectives matter`,`<h4>Case 1: the edited room</h4><p>Someone set one number, the “hats” card's bias, to 6. The pattern test catches it right away, and the bias list shows one number far bigger than the rest. Hand edits often leave tidy, out-of-place numbers like that.</p><h4>Case 2: the lopsided reader</h4><p>Room Y read a storybook where 80% of sentences were about food. Both rooms pass the pattern test! The clue is quieter: after “we”, room Y expects an eating verb almost every time, because that's what it mostly read. <b>Passing a test doesn't mean two models are the same.</b></p><h4>In real research</h4><p>Researchers run “auditing games”: one team secretly gives a model a hidden goal or quirk, and another team tries to find it using interpretability tools. It's practice for a real worry: making sure a model hasn't learned something we didn't intend.</p>`)}</div>`},
-
-/*12*/ {t:"When an AI reads an AI",h:`<div class="pg"><div class="x-kick">Chapter 10</div><h2>When an AI reads an AI</h2>
+/*12*/ {t:"When an AI reads an AI",h:`<div class="pg"><div class="x-kick">Chapter 14 · Part 4</div><h2>When an AI reads an AI</h2>
  <p class="story" style="font-size:16px">We gave a fresh AI only the room's <b>numbers</b>: six unlabelled tables, no words, no sentences. Then we gave it hints, one at a time. Here's what it said, next to the truth.</p>
  <div class="chips" id="aiStep"></div>
  <div class="x-res" id="aiOut"></div>
  <div class="x-ver" id="aiV"></div>
  ${more(`What this teaches`,`<h4>Impressive</h4><p>From bare numbers plus the word list, it worked out the whole storybook pattern, spotted the twin verbs, and noticed that the nouns' rows were never trained because nothing ever comes after them.</p><h4>Wrong, confidently</h4><p>It concluded the room <b>fails</b> the food-or-clothes rule, or at best gets it right two times in three. The real room passes 8/8. It didn't know exactly how the room uses its tables (which is the query, which the key, and the position-turning), so its simulation guessed the recipe wrong, and the wrong recipe failed.</p><h4>The lesson</h4><p>Reading numbers without knowing exactly how they're used can lead you astray, even if you're very clever. That's why the experiments in this book <b>do things</b> to the room and watch: switch off, swap, push. Testing beats guessing.</p><h4>In real research</h4><p>Researchers are now using AI models to help interpret other models, for example to label millions of features automatically. It's powerful, and it needs the same checking.</p>`)}</div>`},
-
-/*13*/ {t:"The scientist's toolbox",h:`<div class="pg"><h2>The scientist's toolbox</h2>
- <p class="story" style="font-size:16px">Every tool we used on our room has a real-world twin.</p>
- <table class="x-tool"><tr><th>Our chapter</th><th>Real name</th><th>Question it answers</th></tr>
- <tr><td>2 · Who listens</td><td>Attention patterns</td><td>Where does it look?</td></tr>
- <tr><td>3 · Finding an idea</td><td>Probes, features</td><td>Is an idea stored here?</td></tr>
- <tr><td>4 · Switch it off</td><td>Ablation</td><td>Is this part needed?</td></tr>
- <tr><td>5 · Swap a thought</td><td>Activation patching</td><td>Which part carries the message?</td></tr>
- <tr><td>6 · Turn up an idea</td><td>Steering</td><td>Does this idea change the answer?</td></tr>
- <tr><td>7 · Squeezed ideas</td><td>Superposition, sparse autoencoders</td><td>How are ideas packed?</td></tr>
- <tr><td>8 · By hand</td><td>Compiled models</td><td>Do our tools find what we put there?</td></tr>
- <tr><td>9 · Detectives</td><td>Auditing</td><td>Did it learn something unintended?</td></tr></table>
+/*18*/ {t:"Words to know: ideas",h:`<div class="pg"><h2>Words to know: ideas</h2>
+ <dl class="x-gl">
+  <dt>Feature <i>Ch 4</i></dt><dd>A direction in a model's numbers that stands for an idea.</dd>
+  <dt>Polysemantic / monosemantic <i>Ch 2</i></dt><dd>A number with many meanings, or with one clean meaning.</dd>
+  <dt>Superposition <i>Ch 9</i></dt><dd>Packing more ideas than there are numbers, using overlapping directions.</dd>
+  <dt>Residual stream <i>Ch 7</i></dt><dd>The running total every part reads from and adds to.</dd>
+  <dt>QK circuit <i>Ch 3, 6</i></dt><dd>Query meets key: decides who listens to whom.</dd>
+  <dt>OV circuit <i>Ch 6</i></dt><dd>Value to output: decides what information moves.</dd>
+  <dt>Circuit <i>Ch 6, 11</i></dt><dd>A group of parts that work together to do one job.</dd>
+  <dt>Induction head <i>Ch 11</i></dt><dd>The “seen A B before, so after A guess B” trick.</dd>
+  <dt>Grokking <i>Ch 10</i></dt><dd>Suddenly learning the real rule long after memorizing.</dd>
+ </dl></div>`},
+/*19*/ {t:"Words to know: tools",h:`<div class="pg"><h2>Words to know: tools</h2>
+ <dl class="x-gl">
+  <dt>Linear probe <i>Ch 4</i></dt><dd>Is an idea stored here? Find the direction that separates it.</dd>
+  <dt>Causal ablation <i>Ch 5</i></dt><dd>Is this part needed? Switch it off and see what breaks.</dd>
+  <dt>Activation patching <i>Ch 6</i></dt><dd>Which part carries the message? Paste it from another run.</dd>
+  <dt>Logit lens <i>Ch 7</i></dt><dd>What would it guess part-way through? Score the running total.</dd>
+  <dt>Direct logit attribution <i>Ch 7</i></dt><dd>Who pushed the answer, and how hard?</dd>
+  <dt>Steering vector <i>Ch 8</i></dt><dd>Does this idea change the answer? Add its direction and see.</dd>
+  <dt>Sparse autoencoder <i>Ch 9</i></dt><dd>How are ideas packed? Untangle numbers into cleaner features.</dd>
+  <dt>Weight-space programming <i>Ch 12</i></dt><dd>Can we build it on purpose? Write the numbers by hand.</dd>
+ </dl>
  ${more(`Where to read more`,`<ul><li><a href="https://www.anthropic.com/research/tracing-thoughts-language-model" target="_blank" rel="noopener" style="font-weight:800;color:var(--lens)">Tracing the thoughts of a large language model ↗</a> (Anthropic, 2025): an “AI microscope” that traces circuits, including how a model plans a rhyme before writing the line.</li><li><a href="https://www.anthropic.com/research/golden-gate-claude" target="_blank" rel="noopener" style="font-weight:800;color:var(--lens)">Golden Gate Claude ↗</a> (Anthropic, 2024): steering a feature in a real model.</li></ul>`)}</div>`},
-
 /*14*/ {t:"Why look inside?",h:`<div class="pg"><h2>Why look inside?</h2>
  <p class="story">Our room found a rule nobody expected: <b>“clothes, unless an eating word pulls you to food”</b>. It passed every test, and we'd never have known its real rule without looking.</p>
  <p class="story">Real models are the same, only billions of times bigger. They're used for homework, medicine and code, and we'd like to know they're doing what we <b>intended</b>, not just passing the tests we thought of.</p>
  <p class="story">That's the job of mechanistic interpretability: building microscopes for minds made of numbers. It's a young science, and much of it is still a mystery. Maybe you'll help solve it.</p></div>`},
-
 /*15 back cover*/ {cls:"bcov",t:"Back cover",h:`<div class="pg"><div class="ill" style="max-width:170px"><svg viewBox="0 0 120 110" role="img" aria-label="An orange">${ORANGE(60,62,40,"bob")}</svg></div><p style="font:800 24px 'Baloo 2',sans-serif">Nobody wrote its rules. So how do we find out what it's thinking? And could we write them ourselves?</p><p><b>Mechanistic interpretability</b> is the science of reading a model's mind. <b>Weight-space programming</b> is writing its numbers by hand. This book lets you try both, on a tiny real language model.</p></div>`}
 ];
 const N=PAGES.length;
@@ -634,7 +687,7 @@ const xrow=(label,g,lc)=>`<div class="x-row"><span style="font-weight:800;color:
 const xleg=`<div class="x-leg"><span><b style="color:var(--fruit)">■</b> food words (cake, slices)</span><span><b style="color:var(--color)">■</b> clothes words (shirts, hats)</span></div>`;
 const xchips=(id,list,cur,act,lab)=>{if(!$(id))return;$(id).innerHTML=(lab?`<span class="x-lab" style="align-self:center">${lab}</span>`:"")+list.map(([v,t])=>`<button class="chip${v===cur?" on":""}" data-act="${act}" data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join("")};
 const vchips=(id,cur,act)=>xchips(id,XV.map(v=>[v,v]),cur,act,"Verb:");
-const XST={mr:"ate",bb:null,at:"ate",pr:"ate",pa:"wore",pk:false,pv:false,sq:3,dc:1,dt:null,dp:null,ai:0};
+const XST={po:0,rt:"ate",su:"att",inS:0,inW:0,mr:"ate",bb:null,at:"ate",pr:"ate",pa:"wore",pk:false,pv:false,sq:3,dc:1,dt:null,dp:null,ai:0};
 
 /* page 2: meet the room */
 function rMR(){if(!$("mrVerb"))return;vchips("mrVerb",XST.mr,"xmr");const g=xguess(XS(XST.mr)),top=XN.slice().sort((a,b)=>g.pr[b]-g.pr[a]);
@@ -653,7 +706,7 @@ function rAT(){if(!$("atGrid"))return;vchips("atVerb",XST.at,"xat");const t=["we
  const P=RA,x=t.map(w=>P.E[w]),q=x.map((e,i)=>xrope(xmv(P.WQ,e),i)),k=x.map((e,i)=>xrope(xmv(P.WK,e),i));
  const rows=t.map((w,i)=>xsm(t.map((_,j)=>j<=i?dot(q[i],k[j])/Math.sqrt(3):-Infinity)));
  $("atGrid").innerHTML=`<div class="x-lab" style="text-align:center;margin-bottom:2px">each row: who that word listens to →</div><table class="x-att2"><tr><th></th>${t.map(w=>`<th style="color:${KC(w)}">${w}</th>`).join("")}</tr>${t.map((w,i)=>`<tr${i===2?' class="hl"':""}><th style="color:${KC(w)}">${w}</th>${rows[i].map((p,j)=>j<=i?`<td style="background:rgba(15,139,141,${(0.08+0.85*p).toFixed(2)});color:${p>.5?"#fff":"var(--ink)"}">${pct(p)}</td>`:`<td class="nope">·</td>`).join("")}</tr>`).join("")}</table>`;
- const a=rows[2];$("atV").textContent=XFOOD.includes(XST.at)?`Orange gives ${pct(a[1])} of its attention to “${XST.at}”. Does that mean ${XST.at} matters? Attention alone can't tell us.`:`Orange gives “${XST.at}” only ${pct(a[1])} and listens mostly to itself (${pct(a[2])}). Is it ignoring ${XST.at}? Chapter 4 finds out.`}
+ const a=rows[2];$("atV").textContent=XFOOD.includes(XST.at)?`Orange gives ${pct(a[1])} of its attention to “${XST.at}”. Does that mean ${XST.at} matters? Attention alone can't tell us.`:`Orange gives “${XST.at}” only ${pct(a[1])} and listens mostly to itself (${pct(a[2])}). Is it ignoring ${XST.at}? Chapter 5 finds out.`}
 
 /* ch3: probe */
 const XAR=RA.E.ate.map((v,i)=>v-RA.E.wore[i]),XARn=Math.hypot(...XAR),XU=XAR.map(v=>v/XARn);
@@ -737,8 +790,61 @@ function rAI(){if(!$("aiStep"))return;xchips("aiStep",AIS.map((a,i)=>[i,a[0]]),X
  $("aiOut").innerHTML=`<div class="x-lab">🤖 What it said</div><div style="font-size:15px">${a[1]}</div><div class="x-lab" style="margin-top:4px">🔍 The truth</div><div style="font-size:15px;font-weight:700">${a[2]}</div>`;
  $("aiV").textContent=XST.ai<3?"Tap the next step to give it another hint.":"Testing beats guessing: our experiments actually ran the room, so we know it works."}
 
-function rX(){rMR();rBB();rAT();rPR();rKO();rPA();rST();rSQ();rHD();rDT();rAI()}
+
+/* ch2: one number, many meanings */
+const XNEG="var(--neg)";
+const xdiv=(lab,v,lc,lo,hi,cls="")=>{const X=t=>100*(t-lo)/(hi-lo),z=X(0);return`<div class="x-pb${cls}"><span style="color:${lc}">${lab}</span><div class="x-pt"><div class="x-p0" style="left:${z}%"></div><i style="left:${Math.min(z,X(v))}%;width:${Math.abs(X(v)-z)}%;background:${v>=0?"var(--lens)":XNEG}"></i></div><b>${(v>=0?"+":"")+fmt(v)}</b></div>`};
+function rPO(){if(!$("poPick"))return;const k=XST.po;
+ xchips("poPick",[[0,"1st number"],[1,"2nd number"],[2,"3rd number"],[3,"Food arrow"]],k,"xpo");
+ const val=w=>k<3?RA.E[w][k]:dot(RA.E[w],XU);
+ $("poBars").innerHTML=`<div class="x-res" style="gap:3px">${VOCAB.map(w=>xdiv(w,val(w),KC(w),-2.7,2.7)).join("")}</div>`;
+ const V=w=>(val(w)>=0?"+":"")+fmt(val(w));
+ $("poV").textContent=[`The 1st number is big for orange (${V("orange")}) but negative for every verb, like ate (${V("ate")}). Two unrelated jobs in one number: polysemantic.`,
+  `The 2nd number is big only for ate (${V("ate")}) and baked (${V("baked")}); everything else is near zero. One clean meaning, “eating verb”: nearly monosemantic.`,
+  `The 3rd number is very negative for wore (${V("wore")}) and painted (${V("painted")}), and a little positive for we (${V("we")}). Mostly one meaning, “wearing verb”, plus a small extra job.`,
+  `The food arrow mixes all three numbers: eating verbs far positive (ate ${V("ate")}), wearing verbs below zero (wore ${V("wore")}), orange near zero. A direction can be cleaner than any single number.`][k]}
+
+/* ch7: running total, logit lens, direct logit attribution */
+function rRT(){if(!$("rtVerb"))return;vchips("rtVerb",XST.rt,"xrt");const v=XST.rt,t=XS(v),P=RA,x=t.map(w=>P.E[w]),q=xrope(xmv(P.WQ,x[2]),2);
+ const a=xsm(x.map((e,j)=>dot(q,xrope(xmv(P.WK,e),j))/Math.sqrt(3))),c=x.map((e,j)=>xmv(P.WV,e).map(z=>z*a[j]));
+ const lens=h=>{const p=xsm(VOCAB.map(w=>dot(h,P.U[w])+P.b[w])),pr=Object.fromEntries(VOCAB.map((w,k)=>[w,p[k]]));return{food:pr.cake+pr.slices,cloth:pr.shirts+pr.hats}};
+ const add=(u,w)=>u.map((z,d)=>z+w[d]),s0=x[2],s1=add(s0,c[0]),s2=add(s1,c[1]),s3=add(s2,c[2]);
+ const row=(lab,h,lc)=>{const g=lens(h);return xrow(lab,g,lc)};
+ $("rtSteps").innerHTML=`<div class="x-lab">What orange would guess after each step</div>${row("own row",s0,"var(--orange)")}${row(`+ we (${pct(a[0])})`,s1,KC("we"))}${row(`+ ${v} (${pct(a[1])})`,s2,KC(v))}${row(`+ itself (${pct(a[2])})`,s3,"var(--orange)")}`;
+ const D=[0,1,2].map(d=>(P.U.cake[d]+P.U.slices[d])/2-(P.U.shirts[d]+P.U.hats[d])/2),bias=(P.b.cake+P.b.slices)/2-(P.b.shirts+P.b.hats)/2;
+ const parts=[["own row",dot(s0,D),"var(--orange)"],["from we",dot(c[0],D),KC("we")],["from "+v,dot(c[1],D),KC(v)],["from itself",dot(c[2],D),"var(--orange)"]];
+ $("rtDla").innerHTML=parts.map(([l,z,lc])=>xdiv(l,z,lc,-8,8)).join("")+`<div class="x-ends" style="padding-left:96px;padding-right:44px"><span style="color:var(--color)">◀ clothes</span><span style="color:var(--fruit)">food ▶</span></div>`;
+ const g0=lens(s0),dv=dot(c[1],D);
+ $("rtV").textContent=XFOOD.includes(v)?`Before listening, orange already leans clothes (${pct(g0.cloth)}). Then “${v}” adds ${(dv>=0?"+":"")+fmt(dv)} toward food and flips the answer.`:`Before listening, orange already leans clothes (${pct(g0.cloth)}). “${v}” adds almost nothing (${(dv>=0?"+":"")+fmt(dv)}): the clothes answer is orange's own default.`}
+
+/* ch10: sudden changes */
+const SUD={"A":[[0,35,0],[25,23,0],[50,23,4],[75,25,2],[100,30,4],[125,24,4],[150,36,4],[175,46,4],[200,72,8],[225,72,8],[250,70,8],[275,70,8],[300,67,8],[325,74,8],[350,66,8],[375,69,8],[400,64,8],[425,61,8],[450,64,8],[475,60,8],[500,58,8],[525,64,8],[550,61,8],[575,63,8],[600,59,8],[625,60,8],[650,52,8],[675,53,8],[700,56,8],[725,56,8],[750,55,8],[775,58,8],[800,59,8],[825,52,8],[850,53,8],[875,59,8],[900,58,8],[925,58,8],[950,57,8],[975,62,8],[1000,56,8],[1025,62,8],[1050,62,8],[1075,59,8],[1100,57,8],[1125,59,8],[1150,56,8],[1175,55,8],[1200,57,8],[1225,62,8],[1250,63,8],[1275,53,8],[1300,52,8],[1325,56,8],[1350,54,8],[1375,53,8],[1400,59,8],[1425,59,8],[1450,59,8],[1475,60,8],[1500,61,8]],"G":[[0,0,0],[25,50,50],[50,50,50],[75,0,0],[100,50,50],[125,50,50],[150,100,100],[175,100,100],[200,100,100],[225,100,100],[250,100,100],[275,100,100],[300,100,100],[325,100,100],[350,100,100],[375,100,100],[400,100,100],[425,100,100],[450,100,100],[475,100,100],[500,100,100],[525,100,100],[550,100,100],[575,100,100],[600,100,100],[625,100,100],[650,100,100],[675,100,100],[700,100,100],[725,100,100],[750,100,100],[775,100,100],[800,100,100],[825,100,100],[850,100,100],[875,100,100],[900,100,100],[925,100,100],[950,100,100],[975,100,100],[1000,100,100],[1025,100,100],[1050,100,100],[1075,100,100],[1100,100,100],[1125,100,100],[1150,100,100],[1175,100,100],[1200,100,100],[1225,100,100],[1250,100,100],[1275,100,100],[1300,100,100],[1325,100,100],[1350,100,100],[1375,100,100],[1400,100,100],[1425,100,100],[1450,100,100],[1475,100,100],[1500,100,100]]};
+function rSU(){const el=$("suC");if(!el)return;xchips("suPick",[["att","Attention switches on"],["grok","Does it grok?"]],XST.su,"xsu");
+ const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const L=36,Rr=10,T=12,B=30,xm=600,X=n=>L+(W-L-Rr)*n/xm,Y=v=>T+(H-T-B)*(1-v/100);
+ const g=XST.su==="att",rows=(g?SUD.A:SUD.G).filter(r=>r[0]<=xm);
+ const lines=g?[[rows.map(r=>[r[0],r[1]]),"var(--lens)","orange listens to “ate” (%)"],[rows.map(r=>[r[0],r[2]/8*100]),"var(--coach)","pattern test (% of 8)"]]:[[rows.map(r=>[r[0],r[1]]),"var(--lens)","trained sentences right (%)"],[rows.map(r=>[r[0],r[2]]),"var(--fruit)","hidden sentences right (%)"]];
+ let s=`<svg width="${W}" height="${H}" role="img" aria-label="Training curves"><g font-size="11" fill="var(--mut)" font-family="Nunito">`;
+ for(const v of [0,50,100]){s+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`}
+ for(const n of [0,200,400,600]){s+=`<text x="${X(n)}" y="${H-12}" text-anchor="middle">${n}</text>`}
+ s+=`<text x="${(L+W)/2}" y="${H-1}" text-anchor="middle">sentences read</text></g>`;
+ if(g)s+=`<rect x="${X(150)}" y="${T}" width="${X(200)-X(150)}" height="${H-T-B}" fill="var(--lens)" opacity=".1"/>`;
+ lines.forEach(([pts,c],k)=>{s+=`<polyline fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round" ${k?'stroke-dasharray="7 5"':""} points="${pts.map(([n,v])=>X(n).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}"/>`});
+ el.innerHTML=s+"</svg>";$("suLeg").innerHTML=lines.map(([,c,l],k)=>`<span><b style="color:${c}">${k?"╌╌":"━━"}</b> ${l}</span>`).join("");
+ $("suV").textContent=g?"Stuck for 150 sentences, orange even listens to “ate” less. Then, between 150 and 200, attention to “ate” jumps and the pattern test leaps from 4/8 to 8/8. Something clicked.":"Two sentences were hidden from training. The hidden ones are right at the same moment as the trained ones (the two lines sit on top of each other): no long memorize-first phase, so no grokking in our room."}
+
+/* ch11: induction heads (illustration) */
+const IND=[["zib","wug","fep","lom","zib"],["mip","tor","kal","mip"],["dax","pim","sor","jup","nel","dax"]];
+function rIN(){if(!$("inStep"))return;xchips("inStep",[[0,"1 · Read"],[1,"2 · Notes"],[2,"3 · Search"],[3,"4 · Copy"]],XST.inS,"xin");
+ $("inStep").innerHTML+=`<button class="chip" data-act="xinw">New words ↻</button>`;
+ const s=IND[XST.inW],A=s[s.length-1],hit=s.findIndex((w,i)=>i>0&&s[i-1]===A&&i<s.length-1),B=s[hit],st=XST.inS;
+ const tok=(w,i)=>{const isLast=i===s.length-1,isHit=i===hit,note=i>0?s[i-1]:"–";
+  return`<div class="x-tk${st>=2&&isHit?" hit":""}${isLast?" last":""}"><b>${w}</b>${st>=1?`<small>before me: ${note}</small>`:""}</div>`};
+ $("inSeq").innerHTML=`<div class="x-tks">${s.map(tok).join("")}<div class="x-tk q${st>=3?" ans":""}"><b>${st>=3?B:"?"}</b>${st>=1?"<small>&nbsp;</small>":""}</div></div>`;
+ $("inV").textContent=[`Made-up words: “${s.join(" ")} …”. What comes next? You probably guessed already.`,`Layer 1: every word looks at the word just before it and keeps a note of it.`,`Layer 2: the last “${A}” searches for a word whose note says “the word before me was ${A}”. It finds “${B}”.`,`It copies “${B}” as its guess. Seen “${A} ${B}” before, so after “${A}” guess “${B}”. No training on these words needed!`][st]}
+
+function rX(){rPO();rRT();rSU();rIN();rMR();rBB();rAT();rPR();rKO();rPA();rST();rSQ();rHD();rDT();rAI()}
 document.getElementById("book").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+ if(a==="xpo"){XST.po=+v;rPO();return}if(a==="xrt"){XST.rt=v;rRT();return}if(a==="xsu"){XST.su=v;rSU();return}if(a==="xin"){XST.inS=+v;rIN();return}if(a==="xinw"){XST.inW=(XST.inW+1)%IND.length;XST.inS=0;rIN();return}
  const map={xmr:"mr",xbb:"bb",xat:"at",xpr:"pr",xpa:"pa",xai:"ai",xdt:"dt",xdp:"dp"};
  if(map[a]){XST[map[a]]=a==="xai"?+v:v;if(a==="xpa"){XST.pk=false;XST.pv=false}rX();return}
  if(a==="xdc"){XST.dc=+v;XST.dt=null;XST.dp=null;rDT();return}
@@ -746,7 +852,7 @@ document.getElementById("book").addEventListener("click",e=>{const b=e.target.cl
  if(a==="kov"){KO.v=v;rKO();return}
  if(a==="koh"){const j=+v,nh=KO.hide.includes(j)?KO.hide.filter(x=>x!==j):[...KO.hide,j];if(nh.length<3){KO.hide=nh;rKO()}else rKO("Orange has to listen to at least one word, so you can't hide all three.")}});
 document.getElementById("book").addEventListener("input",e=>{const id=e.target.id;if(id==="stR"||id==="hbR")rST();if(id==="sqR")rSQ();if(id==="hdS"||id==="hdG")rHD()});
-addEventListener("resize",()=>setTimeout(rSQ,300));
+addEventListener("resize",()=>setTimeout(()=>{rSQ();rSU()},300));
 
 /* ---------- renderers ---------- */
 const MM={};
